@@ -3666,3 +3666,6 @@ html:not(.on-home) .display :is(i,em){font-style:italic}
 .g-side.gs-rangkai .tx{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){ .g-side.gs-rangkai .gs-stk .stk{animation:none} }
 .g-side.gs-rangkai .gs-stk .stk{transform-origin:50% 50%!important}
+
+/* tombol buka ucapan lainnya di tema Lukisan */
+.inv .wish-more{display:flex;justify-content:center;width:100%;margin-top:14px}
