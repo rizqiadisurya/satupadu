@@ -1101,10 +1101,18 @@ function rsvpForm(guest, g){
     <button class="ibtn solid" style="justify-content:center;margin-top:6px">Kirim konfirmasi</button>
   </form>`;
 }
+/* Ucapan tamu: 6 tampil dulu, sisanya dibuka 20 per ketukan lewat tombol, supaya ucapan paling awal tetap bisa dibaca */
 function wishList(){
-  return W.filter(w=>w.show).slice(0,6).map(w=>`<div class="wish"><b>${esc(w.n)}</b>${w.att?'<span class="att">Hadir</span>':''}<small>${esc(w.t)}</small><p>${esc(w.m)}</p></div>`).join('');
+  const L=W.filter(w=>w.show);
+  return L.map((w,i)=>`<div class="wish"${i>=6?' hidden':''}><b>${esc(w.n)}</b>${w.att?'<span class="att">Hadir</span>':''}<small>${esc(w.t)}</small><p>${esc(w.m)}</p></div>`).join('')
+    + (L.length>6?`<button type="button" class="ibtn wish-more" data-wishmore>Tampilkan ucapan lainnya (${L.length-6})</button>`:'');
 }
+function bindWishMore(root){ if(!root||root.dataset.wmb) return; root.dataset.wmb='1';
+  root.addEventListener('click', e=>{ const b=e.target.closest('[data-wishmore]'); if(!b) return;
+    const box=b.parentElement, rest=[...box.querySelectorAll('.wish[hidden]')]; rest.slice(0,20).forEach(x=>{ x.hidden=false; x.classList.add("in"); x.style.transitionDelay="0s"; });
+    const left=rest.length-20; if(left>0) b.textContent=`Tampilkan ucapan lainnya (${left})`; else b.remove(); }); }
 function bindInv(root){
+  bindWishMore(root);
   renderCrowd(root); memFill(root);
   root.querySelectorAll('[data-rsvpform]').forEach(f=>{
     if(f.dataset.bound) return; f.dataset.bound=1;

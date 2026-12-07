@@ -149,7 +149,7 @@ begin
     select * into g from guests where invitation_id = inv.id and code = upper(p_code);
   end if;
   select coalesce(jsonb_agg(jsonb_build_object('name',x.name,'message',x.message,'attending',x.attending,'created_at',x.created_at) order by x.created_at desc), '[]'::jsonb)
-    into w from (select * from wishes where invitation_id = inv.id and not hidden order by created_at desc limit 30) x;
+    into w from (select * from wishes where invitation_id = inv.id and not hidden order by created_at desc limit 500) x;
   return jsonb_build_object('slug', inv.slug, 'plan', inv.plan, 'data', inv.data, 'wishes', w,
     'guest', case when g.id is null then null else
       jsonb_build_object('id',g.id,'name',g.name,'code',g.code,'sessions',g.sessions,'status',g.status,'pax',g.pax) end);
