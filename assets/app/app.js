@@ -465,7 +465,7 @@ const fontPair = () => FONT_PAIRS[S.fontPair] || null;
 const fpLoaded = new Set();
 function loadFontPair(k){ const fp=FONT_PAIRS[k]; if(!fp || fpLoaded.has(k)) return; fpLoaded.add(k); const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fp.gf+'&display=swap'; document.head.appendChild(l); }
 const fontOf = () => { const fp=fontPair(); if(fp){ loadFontPair(S.fontPair); return fp.h; } return (FONTS[S.font]||FONTS.tema)[1]; };
-const fontPairVars = () => { const fp=fontPair(); return fp ? `--t-body:${fp.body};--t-sub:${fp.sub};` : ''; };
+const fontPairVars = () => { const fp=fontPair(); return fp ? `--t-body:${fp.body};--t-sub:${fp.sub};--fp-h:${fp.h};--fp-s:${fp.sub};--fp-b:${fp.body};` : ''; };
 function qrSVG(text, px=168){
   try{ if(typeof qrcode==='function'){ const q=qrcode(0,'M'); q.addData(String(text)); q.make(); const n=q.getModuleCount(); const cs=Math.max(2,Math.floor(px/(n+4))); return q.createSvgTag({cellSize:cs, margin:cs*2, scalable:true}); } }catch(e){}
   return `<div class="qr-fallback" role="img" aria-label="Kode ${esc(text)}" data-qr="${esc(text)}" data-px="${+px||168}">${esc(text)}</div>`;
