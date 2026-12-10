@@ -34,7 +34,8 @@
       great:      { gf: "family=Great+Vibes&family=Cinzel:wght@400;500", vars: { "--script": "'Great Vibes', cursive", "--caps": "'Cinzel', Georgia, serif" } },
       parisienne: { gf: "family=Parisienne&family=EB+Garamond:ital,wght@0,400;0,500;1,400", vars: { "--script": "'Parisienne', cursive", "--serif": "'EB Garamond', Georgia, serif" } },
       alex: { gf: "family=Alex+Brush", vars: { "--script": "'Alex Brush', cursive" } },
-      allura: { gf: "family=Allura", vars: { "--script": "'Allura', cursive" } }
+      allura: { gf: "family=Allura", vars: { "--script": "'Allura', cursive" } },
+      josefin: { gf: "family=Josefin+Sans:ital,wght@0,400;0,500;0,600;1,400", vars: { "--serif": "'Josefin Sans', system-ui, sans-serif", "--caps": "'Josefin Sans', system-ui, sans-serif" } }
     },
     photobox: {
       dancing: { gf: "family=Dancing+Script:wght@500;700&family=Reenie+Beanie&family=Playfair+Display:wght@500;700", vars: { "--brush": "'Dancing Script', cursive", "--hand": "'Reenie Beanie', cursive", "--serif": "'Playfair Display', Georgia, serif" } },
@@ -50,7 +51,8 @@
       great: { gf: "family=Great+Vibes", vars: { "--script": "'Great Vibes', cursive" } },
       alex: { gf: "family=Alex+Brush", vars: { "--script": "'Alex Brush', cursive" } },
       allura: { gf: "family=Allura", vars: { "--script": "'Allura', cursive" } },
-      parisienne: { gf: "family=Parisienne", vars: { "--script": "'Parisienne', cursive" } }
+      parisienne: { gf: "family=Parisienne", vars: { "--script": "'Parisienne', cursive" } },
+      josefin: { gf: "family=Josefin+Sans:ital,wght@0,400;0,500;0,600;1,400", vars: { "--head": "'Josefin Sans', system-ui, sans-serif", "--body": "'Josefin Sans', system-ui, sans-serif" } }
     },
     encore: {
       italiana: { gf: "family=Italiana", vars: { "--deco": "'Italiana', Didot, Georgia, serif" } },
