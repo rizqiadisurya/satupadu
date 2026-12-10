@@ -32,15 +32,57 @@
   const FONTS = {
     drapery: {
       great:      { gf: "family=Great+Vibes&family=Cinzel:wght@400;500", vars: { "--script": "'Great Vibes', cursive", "--caps": "'Cinzel', Georgia, serif" } },
-      parisienne: { gf: "family=Parisienne&family=EB+Garamond:ital,wght@0,400;0,500;1,400", vars: { "--script": "'Parisienne', cursive", "--serif": "'EB Garamond', Georgia, serif" } }
+      parisienne: { gf: "family=Parisienne&family=EB+Garamond:ital,wght@0,400;0,500;1,400", vars: { "--script": "'Parisienne', cursive", "--serif": "'EB Garamond', Georgia, serif" } },
+      alex: { gf: "family=Alex+Brush", vars: { "--script": "'Alex Brush', cursive" } },
+      allura: { gf: "family=Allura", vars: { "--script": "'Allura', cursive" } }
     },
     photobox: {
       dancing: { gf: "family=Dancing+Script:wght@500;700&family=Reenie+Beanie&family=Playfair+Display:wght@500;700", vars: { "--brush": "'Dancing Script', cursive", "--hand": "'Reenie Beanie', cursive", "--serif": "'Playfair Display', Georgia, serif" } },
-      satisfy: { gf: "family=Satisfy&family=Shadows+Into+Light&family=Abril+Fatface", vars: { "--brush": "'Satisfy', cursive", "--hand": "'Shadows Into Light', cursive", "--serif": "'Abril Fatface', Georgia, serif" } }
+      satisfy: { gf: "family=Satisfy&family=Shadows+Into+Light&family=Abril+Fatface", vars: { "--brush": "'Satisfy', cursive", "--hand": "'Shadows Into Light', cursive", "--serif": "'Abril Fatface', Georgia, serif" } },
+      allura: { gf: "family=Allura", vars: { "--brush": "'Allura', cursive" } },
+      great: { gf: "family=Great+Vibes", vars: { "--brush": "'Great Vibes', cursive" } }
     },
     coretan: {
       rock:   { gf: "family=Rock+Salt&family=Patrick+Hand", vars: { "--marker": "'Rock Salt', cursive", "--hand": "'Patrick Hand', cursive", "--name": "'Patrick Hand', cursive" } },
       amatic: { gf: "family=Amatic+SC:wght@700&family=Kalam:wght@400;700", vars: { "--marker": "'Amatic SC', cursive", "--hand": "'Kalam', cursive", "--name": "'Kalam', cursive" } }
+    },
+    jendelabulan: {
+      great: { gf: "family=Great+Vibes", vars: { "--script": "'Great Vibes', cursive" } },
+      alex: { gf: "family=Alex+Brush", vars: { "--script": "'Alex Brush', cursive" } },
+      allura: { gf: "family=Allura", vars: { "--script": "'Allura', cursive" } },
+      parisienne: { gf: "family=Parisienne", vars: { "--script": "'Parisienne', cursive" } }
+    },
+    encore: {
+      italiana: { gf: "family=Italiana", vars: { "--deco": "'Italiana', Didot, Georgia, serif" } },
+      cinzel: { gf: "family=Cinzel:wght@400;500;600", vars: { "--deco": "'Cinzel', Georgia, serif" } }
+    },
+    kertasriang: {
+      fredoka: { gf: "family=Fredoka:wght@500;600;700", vars: { "--disp": "'Fredoka', 'Trebuchet MS', sans-serif" } },
+      playfair: { gf: "family=Playfair+Display:ital,wght@0,500;0,600;1,500", vars: { "--disp": "'Playfair Display', Georgia, serif" } }
+    },
+    kolase: {
+      playfair: { gf: "family=Playfair+Display:ital,wght@0,500;0,600;1,500", vars: { "--serif": "'Playfair Display', Georgia, serif" } },
+      bodoni: { gf: "family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500", vars: { "--serif": "'Bodoni Moda', Didot, Georgia, serif" } },
+      cormorant: { gf: "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500", vars: { "--serif": "'Cormorant Garamond', Georgia, serif" } }
+    },
+    lembarharian: {
+      parisienne: { gf: "family=Parisienne", vars: { "--hand": "'Parisienne', cursive" } },
+      allura: { gf: "family=Allura", vars: { "--hand": "'Allura', cursive" } },
+      dancing: { gf: "family=Dancing+Script:wght@500;700", vars: { "--hand": "'Dancing Script', cursive" } }
+    },
+    lipatkertas: {
+      playfair: { gf: "family=Playfair+Display:ital,wght@0,500;0,600;1,500", vars: { "--head": "'Playfair Display', Georgia, serif" } },
+      bodoni: { gf: "family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500", vars: { "--head": "'Bodoni Moda', Didot, Georgia, serif" } },
+      italiana: { gf: "family=Italiana", vars: { "--head": "'Italiana', Didot, Georgia, serif" } }
+    },
+    pasarmalam: {
+      lobster: { gf: "family=Lobster", vars: { "--script": "'Lobster', cursive" } },
+      yellowtail: { gf: "family=Yellowtail", vars: { "--script": "'Yellowtail', cursive" } }
+    },
+    tepilaut: {
+      playfair: { gf: "family=Playfair+Display:ital,wght@0,500;0,600;1,500", vars: { "--serif": "'Playfair Display', Georgia, serif" } },
+      cormorant: { gf: "family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500", vars: { "--serif": "'Cormorant Garamond', Georgia, serif" } },
+      italiana: { gf: "family=Italiana", vars: { "--serif": "'Italiana', Didot, Georgia, serif" } }
     }
   };
 
@@ -197,10 +239,36 @@
       if (getComputedStyle(p).position === "static") p.style.position = "relative";
       const tag = document.createElement("span"); tag.className = "sk-tag sk-own"; tag.textContent = tx("Contoh"); p.appendChild(tag); }));
   }
+  /* ---------- urutan nama mempelai: "bride" = wanita dulu, "groom" = pria dulu, "" = susunan bawaan tema ----------
+     Setiap pasangan blok wanita/pria (nama di sampul, kartu mempelai beserta fotonya, penutup) ditukar tempatnya.
+     Nama yang berdiri sendiri (span) cukup ditukar isinya supaya gaya posisi tema (n1/n2, kiri/kanan) tetap. */
+  const BS = '[data-k^="couple.bride."],[data-src^="photos.bride"]', GS = '[data-k^="couple.groom."],[data-src^="photos.groom"]';
+  const has = (el, sel) => el.matches(sel) || !!el.querySelector(sel);
+  const big = el => /^(SECTION|MAIN|BODY|HTML|ARTICLE)$/.test(el.tagName) || el.matches("[data-section]") || !!el.querySelector("section,[data-section]");
+  function swapNodes(a, b) { const m = document.createComment(""); a.replaceWith(m); b.replaceWith(a); m.replaceWith(b); }
+  function nameOrder(o) {
+    const seen = new Set();
+    document.querySelectorAll(BS).forEach(el => {
+      let n = el; while (n.parentElement && !has(n.parentElement, GS)) n = n.parentElement;
+      const P = n.parentElement; if (!P || seen.has(P) || has(n, GS)) return;
+      const kids = [...P.children], bs = kids.filter(c => has(c, BS)), gs = kids.filter(c => has(c, GS));
+      if (bs.length !== 1 || gs.length !== 1 || has(gs[0], BS) || big(bs[0]) || big(gs[0])) return;
+      seen.add(P);
+      const b = bs[0], g = gs[0], bFirst = !!(b.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (P.__sk0 == null) P.__sk0 = bFirst ? "bride" : "groom";
+      const want = o === "bride" || o === "groom" ? o : P.__sk0;
+      if ((want === "bride") === bFirst) return;
+      const leaf = x => !x.children.length && x.hasAttribute("data-k");
+      if (leaf(b) && leaf(g)) { const k = b.getAttribute("data-k"), tx0 = b.textContent; b.setAttribute("data-k", g.getAttribute("data-k")); b.textContent = g.textContent; g.setAttribute("data-k", k); g.textContent = tx0; }
+      else swapNodes(b, g);
+    });
+  }
+
   function hook(d) {
     css();
     applyLook(d._palette, d._font);
     reorder(d._order);
+    nameOrder(d._nameOrder || "");
     opening(d._opening);
     extras(d._extras);
     quota(d._quota || 0);

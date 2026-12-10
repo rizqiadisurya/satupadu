@@ -106,6 +106,8 @@
       p.pl = f || mo ? (p.parentsLine || "") : (/\b(dari|of)\s*$/i.test(p.parentsLine || "") ? "" : (p.parentsLine || "")); });
     [g, b].forEach(p => { const h = String(p.instagram || "").trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, ""); p.igUrl = /^[A-Za-z0-9._]{1,30}$/.test(h) ? "https://instagram.com/" + h : ""; });
     data._names = { gb: `${g.short || ""} & ${b.short || ""}`, bg: `${b.short || ""} & ${g.short || ""}` };
+    /* pasangan memilih urutan nama sendiri: semua teks "A & B" ikut urutan itu */
+    if (data._nameOrder === "groom") data._names.bg = data._names.gb; else if (data._nameOrder === "bride") data._names.gb = data._names.bg;
     return data;
   }
 

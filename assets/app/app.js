@@ -469,8 +469,18 @@ const FONTS = {tema:['Bawaan tema',null], bodoni:['Bodoni Moda',"'Bodoni Moda', 
 const FONT_PAIRS = {
   klasik:{name:'Klasik & Mewah', note:'Timeless', h:"'Playfair Display', Georgia, serif", sub:"'Montserrat', 'Plus Jakarta Sans', sans-serif", body:"'Lora', Georgia, serif", gf:'family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Montserrat:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400'},
   modern:{name:'Modern & Minimalis', note:'Contemporary', h:"'Great Vibes', cursive", sub:"'Plus Jakarta Sans', system-ui, sans-serif", body:"'Inter', system-ui, sans-serif", script:true, gf:'family=Great+Vibes&family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600'},
-  romantis:{name:'Romantis & Manis', note:'Romantic', h:"'Parisienne', cursive", sub:"'Lato', system-ui, sans-serif", body:"'Open Sans', system-ui, sans-serif", script:true, gf:'family=Parisienne&family=Lato:wght@400;700&family=Open+Sans:wght@400;500;600'}
+  romantis:{name:'Romantis & Manis', note:'Romantic', h:"'Parisienne', cursive", sub:"'Lato', system-ui, sans-serif", body:"'Open Sans', system-ui, sans-serif", script:true, gf:'family=Parisienne&family=Lato:wght@400;700&family=Open+Sans:wght@400;500;600'},
+  elegan:{name:'Elegan & Anggun', note:'Elegant', h:"'Pinyon Script', cursive", sub:"'Cinzel', Georgia, serif", body:"'Cormorant Garamond', Georgia, serif", script:true, gf:'family=Pinyon+Script&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500'},
+  mewah:{name:'Mewah & Tegas', note:'Luxury', h:"'Bodoni Moda', Didot, Georgia, serif", sub:"'Jost', 'Plus Jakarta Sans', sans-serif", body:"'Libre Baskerville', Georgia, serif", gf:'family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,500&family=Jost:wght@500;600&family=Libre+Baskerville:ital,wght@0,400;1,400'},
+  kaligrafi:{name:'Kaligrafi Klasik', note:'Calligraphy', h:"'Alex Brush', cursive", sub:"'Marcellus SC', 'Marcellus', Georgia, serif", body:"'EB Garamond', Georgia, serif", script:true, gf:'family=Alex+Brush&family=Marcellus+SC&family=EB+Garamond:ital,wght@0,400;0,500;1,400'},
+  lembut:{name:'Tipis & Lembut', note:'Delicate', h:"'Italiana', Didot, Georgia, serif", sub:"'Josefin Sans', system-ui, sans-serif", body:"'Lora', Georgia, serif", gf:'family=Italiana&family=Josefin+Sans:wght@500;600&family=Lora:ital,wght@0,400;0,500;1,400'}
 };
+/* Urutan nama mempelai: '' = sesuai tema (Lukisan: wanita dulu), 'bride' = wanita dulu, 'groom' = pria dulu */
+const groomFirst = () => S.nameOrder==='groom';
+const pairKeys = () => groomFirst() ? ['groom','bride'] : ['bride','groom'];
+const nickOf = w => (S[w].nick || (S[w].name||'').split(' ')[0] || '');
+const nicks = () => pairKeys().map(nickOf);
+function nameOrderHTML(){ const v=S.nameOrder||''; return `<div class="field" id="nameOrderWrap" style="margin-top:4px"><span style="font-weight:700;font-size:13.5px" id="noLbl">Urutan nama di undangan</span><div class="seg" role="group" aria-labelledby="noLbl">${[['','Sesuai tema'],['bride','Wanita dulu'],['groom','Pria dulu']].map(([k,l])=>`<button type="button" data-nameorder="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><span class="hint">Berlaku di sampul, bagian mempelai, dan penutup. ${v==='groom'?`Tampil: ${esc(S.groom.nick||'Raka')} &amp; ${esc(S.bride.nick||'Sarah')}.`:v==='bride'?`Tampil: ${esc(S.bride.nick||'Sarah')} &amp; ${esc(S.groom.nick||'Raka')}.`:'Mengikuti susunan bawaan tema yang dipilih.'}</span></div>`; }
 const fontPair = () => FONT_PAIRS[S.fontPair] || null;
 const fpLoaded = new Set();
 function loadFontPair(k){ const fp=FONT_PAIRS[k]; if(!fp || fpLoaded.has(k)) return; fpLoaded.add(k); const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fp.gf+'&display=swap'; document.head.appendChild(l); }
@@ -573,16 +583,16 @@ var CX_THEMES = [
   {id:'cx-coretan', dir:'coretan', name:'Coretan Merah', region:'Custom', lang:'id', tags:['Custom','Jenaka'], desc:'Ilustrasi tangan bertinta merah dan foto masa kecil di dalam bingkai. Untuk pasangan yang sudah kenal sejak bocil.', bg:'#f6f2ee', fg:'#2b1d1a', accent:'#8c1c13', soft:'#efe6df', font:"'Cormorant Garamond', Georgia, serif"}
 ];
 const CX_LOOK = {
-  drapery:{pal:[['','Emerald','#13301f'],['navy','Biru malam','#0e1a2e'],['arang','Arang','#1c1b1a']], font:[['','Bawaan',"'Pinyon Script', cursive"],['great','Great Vibes',"'Great Vibes', cursive"],['parisienne','Parisienne',"'Parisienne', cursive"]]},
-  photobox:{pal:[['','Wine','#4a0b11'],['navy','Navy','#101b33'],['hutan','Hijau hutan','#0f2a1c']], font:[['','Bawaan',"'Yellowtail', cursive"],['dancing','Dancing Script',"'Dancing Script', cursive"],['satisfy','Satisfy',"'Satisfy', cursive"]]},
-  pasarmalam:{pal:[['','Merah karnaval','#b8322e']], font:[['','Bawaan',"'Pacifico', cursive"]]},
-  jendelabulan:{pal:[['','Hijau zamrud','#1f4d3f']], font:[['','Bawaan',"'Pinyon Script', cursive"]]},
-  lipatkertas:{pal:[['','Merah muda','#c9767b']], font:[['','Bawaan',"'DM Serif Display', Georgia, serif"]]},
-  kertasriang:{pal:[['','Biru kobalt','#2f4fc8']], font:[['','Bawaan',"'Gluten', cursive"]]},
-  kolase:{pal:[['','Terakota','#c2623f'],['laut','Biru laut','#2f5f96'],['zaitun','Hijau zaitun','#5e7036']], font:[['','Bawaan',"'DM Serif Display', Georgia, serif"]]},
-  lembarharian:{pal:[['','Dusty pink','#b36a6e']], font:[['','Bawaan',"'Caveat', cursive"]]},
-  tepilaut:{pal:[['','Biru laut','#2e7d8c']], font:[['','Bawaan',"'Fraunces', Georgia, serif"]]},
-  encore:{pal:[['','Ungu malam','#241040']], font:[['','Bawaan',"'Yellowtail', cursive"]]},
+  drapery:{pal:[['','Emerald','#13301f'],['navy','Biru malam','#0e1a2e'],['arang','Arang','#1c1b1a']], font:[['','Bawaan',"'Pinyon Script', cursive"],['great','Great Vibes',"'Great Vibes', cursive"],['parisienne','Parisienne',"'Parisienne', cursive"],['alex','Alex Brush',"'Alex Brush', cursive"],['allura','Allura',"'Allura', cursive"]]},
+  photobox:{pal:[['','Wine','#4a0b11'],['navy','Navy','#101b33'],['hutan','Hijau hutan','#0f2a1c']], font:[['','Bawaan',"'Yellowtail', cursive"],['dancing','Dancing Script',"'Dancing Script', cursive"],['satisfy','Satisfy',"'Satisfy', cursive"],['allura','Allura',"'Allura', cursive"],['great','Great Vibes',"'Great Vibes', cursive"]]},
+  pasarmalam:{pal:[['','Merah karnaval','#b8322e']], font:[['','Bawaan',"'Pacifico', cursive"],['lobster','Lobster',"'Lobster', cursive"],['yellowtail','Yellowtail',"'Yellowtail', cursive"]]},
+  jendelabulan:{pal:[['','Hijau zamrud','#1f4d3f']], font:[['','Bawaan',"'Pinyon Script', cursive"],['great','Great Vibes',"'Great Vibes', cursive"],['alex','Alex Brush',"'Alex Brush', cursive"],['allura','Allura',"'Allura', cursive"],['parisienne','Parisienne',"'Parisienne', cursive"]]},
+  lipatkertas:{pal:[['','Merah muda','#c9767b']], font:[['','Bawaan',"'DM Serif Display', Georgia, serif"],['playfair','Playfair Display',"'Playfair Display', Georgia, serif"],['bodoni','Bodoni Moda',"'Bodoni Moda', Didot, Georgia, serif"],['italiana','Italiana',"'Italiana', Didot, Georgia, serif"]]},
+  kertasriang:{pal:[['','Biru kobalt','#2f4fc8']], font:[['','Bawaan',"'Gluten', cursive"],['fredoka','Fredoka',"'Fredoka', 'Trebuchet MS', sans-serif"],['playfair','Playfair Display',"'Playfair Display', Georgia, serif"]]},
+  kolase:{pal:[['','Terakota','#c2623f'],['laut','Biru laut','#2f5f96'],['zaitun','Hijau zaitun','#5e7036']], font:[['','Bawaan',"'DM Serif Display', Georgia, serif"],['playfair','Playfair Display',"'Playfair Display', Georgia, serif"],['bodoni','Bodoni Moda',"'Bodoni Moda', Didot, Georgia, serif"],['cormorant','Cormorant Garamond',"'Cormorant Garamond', Georgia, serif"]]},
+  lembarharian:{pal:[['','Dusty pink','#b36a6e']], font:[['','Bawaan',"'Caveat', cursive"],['parisienne','Parisienne',"'Parisienne', cursive"],['allura','Allura',"'Allura', cursive"],['dancing','Dancing Script',"'Dancing Script', cursive"]]},
+  tepilaut:{pal:[['','Biru laut','#2e7d8c']], font:[['','Bawaan',"'Fraunces', Georgia, serif"],['playfair','Playfair Display',"'Playfair Display', Georgia, serif"],['cormorant','Cormorant Garamond',"'Cormorant Garamond', Georgia, serif"],['italiana','Italiana',"'Italiana', Didot, Georgia, serif"]]},
+  encore:{pal:[['','Ungu malam','#241040']], font:[['','Bawaan',"'Poiret One', Didot, serif"],['italiana','Italiana',"'Italiana', Didot, Georgia, serif"],['cinzel','Cinzel',"'Cinzel', Georgia, serif"]]},
   coretan:{pal:[['','Merah','#8c1c13'],['biru','Biru','#1f3a6b'],['hijau','Hijau','#285238']], font:[['','Bawaan',"'Permanent Marker', cursive"],['rock','Rock Salt',"'Rock Salt', cursive"],['amatic','Amatic SC',"'Amatic SC', cursive"]]}
 };
 const CX_OPEN_EN = {islam:{salam:'Assalamu’alaikum Warahmatullahi Wabarakatuh', text:'By the grace of Allah, we joyfully invite you to celebrate our wedding.', quote:'“And among His signs is that He created for you spouses from among yourselves, that you may find tranquility in them; and He placed between you affection and mercy.” — QS. Ar-Rum: 21'}, kristen:{salam:'Grace and peace to you', text:'With grateful hearts, we invite you to witness and bless our marriage.', quote:'“So they are no longer two, but one flesh.” — Matthew 19:6'}, umum:{salam:'With great joy', text:'We invite you to celebrate our wedding day with our families and friends.', quote:'“Home is where we find each other, every single day.”'}};
@@ -614,7 +624,7 @@ function cxData(id){
   d.story=st;
   d.dresscode={...D.dresscode, text:'', label:'', colors:[]}; d.gallery={...D.gallery, caption:''};
   ['dresscode','closing','gallery'].forEach(k=>{ if(X[k]) d[k]={...d[k], ...X[k]}; });
-  d.hashtag = '#'+[S.bride.nick,S.groom.nick].filter(Boolean).map(n=>String(n).replace(/\s+/g,'')).join('Dan');
+  d.hashtag = '#'+pairKeys().map(w=>S[w].nick).filter(Boolean).map(n=>String(n).replace(/\s+/g,'')).join('Dan');
   ['hashtag','guestDefault','coverTitle'].forEach(k=>{ if(X[k]!==undefined) d[k]=X[k]; });
   /* foto: unggahan pasangan menggantikan contoh; foto Sakara (galeri, sampul, mempelai) dipakai bila foto khusus belum diisi */
   const ph={...D.photos}, gal=(S.gallery||[]).filter(Boolean);
@@ -625,7 +635,7 @@ function cxData(id){
   { const P0=cxPh0(t); d._sample = Object.keys(P0).filter(k=>ph[k]===P0[k]); } d._editor = !CLOUD.guestMode;
   d.music={src: S.music===false ? '' : musicURL(), start: +S.musicStart||0};
   d._order = X.order || null;
-  const lk=cxLook(t), lang=cxLang(t); d._palette=lk.pal||''; d._font=lk.font||''; d._lang=lang;
+  const lk=cxLook(t), lang=cxLang(t); d._palette=lk.pal||''; d._font=lk.font||''; d._lang=lang; d._nameOrder=S.nameOrder||'';
   const op=S.opening||'islam', O=(lang==='en'?CX_OPEN_EN:OPENINGS)[op]||(lang==='en'?CX_OPEN_EN.umum:OPENINGS.umum); d._opening={salam:O.salam||'', text:O.text||'', arabic:op==='islam'};
   const past = memEnd()!=null && Date.now()>memEnd();
   d._extras = ev.filter(e=>e.type||e.date||e.venue).map(e=>({label:e.type||'', rundown:rundownItems(e), live:liveUrl(e.live), liveNow:(()=>{ try{ return evLiveNow(e); }catch(_){ return false; } })(), past})).filter(x=>x.rundown.length||x.live);
@@ -710,7 +720,7 @@ function cxOrder(){ const ids=CX_SECTIONS.map(x=>x[0]); const o=((S.cx||{}).orde
 function cxSecOn(k){ const t=cxTheme(S.theme), D=((window.INVITE_DEFAULTS||{})[t.dir]||{}).sections||{}, X=((S.cx||{}).sections)||{}; if(k==='rsvp' && S.wishesOn===false) return false; return X[k]!==undefined ? !!X[k] : D[k]!==false; }
 function cxPhotoSrc(t, v){ return !v ? '' : /^(data:|https?:|\/)/.test(v) ? v : `/custom/${t.dir}/${v}`; }
 function cxEditorHTML(){
-  if(!document.getElementById('cx-fontprev')){ const l=document.createElement('link'); l.id='cx-fontprev'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Yellowtail&family=Dancing+Script:wght@600&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&family=Amatic+SC:wght@700&display=swap'; document.head.appendChild(l); }
+  if(!document.getElementById('cx-fontprev')){ const l=document.createElement('link'); l.id='cx-fontprev'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Yellowtail&family=Dancing+Script:wght@600&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&family=Amatic+SC:wght@700&family=Alex+Brush&family=Allura&family=Playfair+Display:wght@500&family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@500&family=Italiana&family=Cinzel:wght@500&family=Fredoka:wght@600&family=Lobster&family=Gluten:wght@600&family=Poiret+One&family=DM+Serif+Display&family=Caveat:wght@600&family=Pacifico&family=Fraunces:wght@500&display=swap'; document.head.appendChild(l); }
   const t=cxTheme(S.theme); if(!t) return ''; const D=(window.INVITE_DEFAULTS||{})[t.dir]||{}, d=cxData(t.id), X=S.cx||{};
   const has=k=>!!document && true;
   const ord=cxOrder();
@@ -833,7 +843,7 @@ function cxSecHead(id){
   return `<div class="cx-sechead"><label class="switch"><input type="checkbox" data-cxtog="${def[3]}" ${getPath(S,def[3])?'checked':''} aria-label="Tampilkan ${def[0]}"><span></span></label><span>${getPath(S,def[3])?'Tampil di undangan':'Disembunyikan dari tamu'}</span>${mv}</div>`;
 }
 function cxLookHTML(){
-  if(!document.getElementById('cx-fontprev')){ const l=document.createElement('link'); l.id='cx-fontprev'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Yellowtail&family=Dancing+Script:wght@600&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&family=Amatic+SC:wght@700&display=swap'; document.head.appendChild(l); }
+  if(!document.getElementById('cx-fontprev')){ const l=document.createElement('link'); l.id='cx-fontprev'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Yellowtail&family=Dancing+Script:wght@600&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&family=Amatic+SC:wght@700&family=Alex+Brush&family=Allura&family=Playfair+Display:wght@500&family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@500&family=Italiana&family=Cinzel:wght@500&family=Fredoka:wght@600&family=Lobster&family=Gluten:wght@600&family=Poiret+One&family=DM+Serif+Display&family=Caveat:wght@600&family=Pacifico&family=Fraunces:wght@500&display=swap'; document.head.appendChild(l); }
   const t=cxTheme(S.theme); if(!t) return ''; const L=CX_LOOK[t.dir]||{pal:[],font:[]}, lk=cxLook(t), lang=cxLang(t);
   return `${kvModeHTML(t)}<div class="cx-ed"><div class="field"><span style="font-weight:700;font-size:13.5px">Warna</span><div class="cx-pal" role="group" aria-label="Warna tema">${L.pal.map(([k,l,c])=>`<button type="button" data-cxpal="${k}" aria-pressed="${(lk.pal||'')===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join('')}</div></div>
     <div class="field"><span style="font-weight:700;font-size:13.5px">Huruf nama &amp; judul</span><div class="cx-pal" role="group" aria-label="Huruf">${L.font.map(([k,l,f])=>`<button type="button" data-cxfont="${k}" aria-pressed="${(lk.font||'')===k}"><span style="font-family:${f};font-size:19px">${esc(S.bride.nick||'Sarah')}</span><small>${esc(l)}</small></button>`).join('')}</div></div>
@@ -979,8 +989,7 @@ function invHTML0(opts={}){
   const ev = guestEvents(gobj);
   const first = ev.find(e=>e.date);
   const mem = memActive(opts), firstC = mem ? null : first;
-  const nick1 = S.bride.nick || S.bride.name.split(' ')[0] || 'Mempelai';
-  const nick2 = S.groom.nick || S.groom.name.split(' ')[0] || 'Mempelai';
+  const [nick1, nick2] = nicks().map(n=>n||'Mempelai');
   const mapUrl = e => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${e.venue} ${e.address}`);
   const calUrl = e => { const iso = x => new Date(x).toISOString().replace(/[-:]|\.\d{3}/g,''); const a=evUTC(e, e.start||'08.00'), b=evUTC(e, e.end)||a+2*36e5; const det=[rundownItems(e).map(r=>(r.t?r.t+' ':'')+r.x).join('\n'), e.dress?'Dress code: '+e.dress:'', liveUrl(e.live)?'Siaran langsung: '+liveUrl(e.live):''].filter(Boolean).join('\n\n'); return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`${e.type} ${nick1} & ${nick2}`)}&dates=${iso(a)}/${iso(b)}${det?'&details='+encodeURIComponent(det):''}&location=${encodeURIComponent(e.venue+', '+e.address)}`; };
   const id = opts.idp || 'p';
@@ -991,12 +1000,11 @@ function invHTML0(opts={}){
       <svg class="orn" width="120" height="20" aria-hidden="true"><use href="#i-orn"/></svg>
       <h3>${esc(op.salam)}</h3>
       <p class="lead">${esc(op.text)}</p>
-      <div class="couple2${noPics()?' no-pics':''}">${noPics()?'':`<div class="pics">
-        <figure class="pic"><div class="ph" ${S.bride.photo?`style="background:url(${S.bride.photo}) center/cover"`:''}>${S.bride.photo?'':esc(initials(S.bride.name)||'?')}</div></figure>
-        <figure class="pic"><div class="ph" ${S.groom.photo?`style="background:url(${S.groom.photo}) center/cover"`:''}>${S.groom.photo?'':esc(initials(S.groom.name)||'?')}</div></figure></div>`}
-        <div class="person"><h4>${esc(S.bride.name||'Nama mempelai wanita')}</h4><p>${esc(S.bride.parents)}</p></div>
+      <div class="couple2${noPics()?' no-pics':''}">${noPics()?'':`<div class="pics">${pairKeys().map(w=>`
+        <figure class="pic"><div class="ph" ${S[w].photo?`style="background:url(${S[w].photo}) center/cover"`:''}>${S[w].photo?'':esc(initials(S[w].name)||'?')}</div></figure>`).join('')}</div>`}
+        ${pairKeys().map(w=>`<div class="person"><h4>${esc(S[w].name||(w==='bride'?'Nama mempelai wanita':'Nama mempelai pria'))}</h4><p>${esc(S[w].parents)}</p></div>`).join(`
         <div class="and">&amp;</div>
-        <div class="person"><h4>${esc(S.groom.name||'Nama mempelai pria')}</h4><p>${esc(S.groom.parents)}</p></div></div>
+        `)}</div>
       ${op.quote?`<p class="lead" style="margin-top:28px;font-style:italic">${esc(op.quote)}</p>`:''}
     </section>`;
   sec.acara = `<section id="${id}-acara">
@@ -1154,7 +1162,7 @@ async function souvenirCard(btn){
     const v=(k,f)=>{ const x=cs.getPropertyValue(k).trim(); return x||f; };
     const bg=v('--t-bg','#FBF7F2'), fg=v('--t-fg','#3A2A2E'), ac=v('--t-accent','#B5656F'), soft=v('--t-soft','#F3E9E4');
     const font=v('--t-font',"'Cormorant Garamond', serif"), body="'Plus Jakarta Sans', 'Manrope', system-ui, sans-serif";
-    const n1=S.bride.nick||S.bride.name.split(' ')[0]||'', n2=S.groom.nick||S.groom.name.split(' ')[0]||'';
+    const [n1,n2]=nicks();
     const first=S.events.find(e=>e.date); const guest=(btn.dataset.guest||'').trim(); const named=guest && guest!=='Bapak/Ibu/Saudara/i' && guest!=='Tamu undangan';
     try{ await Promise.all([document.fonts.load(`500 120px ${font}`), document.fonts.load(`italic 500 60px ${font}`), document.fonts.load(`600 30px ${body}`)]); }catch(e){}
     const W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
@@ -1573,7 +1581,8 @@ function renderStepCore(onlyHTML, iOverride){
       ${fld('gp','Keterangan orang tua <span class="opt-l">opsional</span>',S.groom.parents,{bind:'groom.parents',full:1,ph:'Putra kedua Bapak … & Ibu …'})}
       ${cxNoIG()?'':fld('gi','Instagram <span class="opt-l">opsional</span>',S.groom.ig||'',{bind:'groom.ig',full:1,ph:'@rakapratama',hint:'Kosongkan kalau tidak ingin ditampilkan di undangan.'})}
       ${cxNoSolo()?'':photoFld('groom','Foto mempelai pria')}
-    </div></fieldset>`;
+    </div></fieldset>
+    ${nameOrderHTML()}`;
   }
   if(i===0 && isCx(S.theme) && !onlyHTML) h += cxCoupleExtra();
   if(i===1){
@@ -1702,6 +1711,7 @@ $('#stepForm').addEventListener('click', e=>{
   const p=e.target.closest('[data-pick]'); if(p){ const id=p.dataset.pick; const go=()=>{ cxApplyTheme(id); save(); renderStep(); refreshPreview(); if(EDIT.on) edRail(); renderStepper&&!EDIT.on&&renderStepper(); }; if(isCx(id)!==isCx(S.theme)) cxSwitch(id, go); else go(); }
   const a=e.target.closest('[data-acc]'); if(a){ S.accent=a.dataset.acc||null; save(); renderStep(); refreshPreview(); }
   const fo=e.target.closest('[data-font]'); if(fo){ S.font=fo.dataset.font; save(); renderStep(); refreshPreview(); }
+  const nob=e.target.closest('[data-nameorder]'); if(nob){ S.nameOrder=nob.dataset.nameorder||null; save(); renderStep(); refreshPreview(); return; }
   const fpb=e.target.closest('[data-fpair]'); if(fpb){ const k=fpb.dataset.fpair; S.fontPair = k==='tema'?null:k; S.font='tema'; save(); renderStep(); refreshPreview(); }
 });
 $('#stepper').addEventListener('click', e=>{ const b=e.target.closest('[data-step]'); if(b) goStep(+b.dataset.step); });
@@ -2106,7 +2116,7 @@ function guestSide(t){
   const d = (S.events.find(e=>e.date)||{}).date;
   const q = quoteText();
   return `<aside class="g-side${ph?'':' nophoto'}${art?' art':''}${mono?' mono-on':''}${!real&&!art&&ph?' scene':''}${t.layout?' gs-'+t.layout:''}${t.ilMode?' gs-'+t.ilMode:''}" aria-hidden="true">${ph?`<div class="ph" style="background-image:url('${esc(ph)}')"></div>`:''}${t.layout==='rangkai'?`<div class="gs-stk">${rkS(t.stk,'sudut',{a:'tl',x:'-4%',y:'-6%',w:'34%',m:'sway',eager:1})}${rkS(t.stk,'sudut',{a:'br',x:'-4%',y:'-6%',w:'30%',r:'180deg',m:'sway',d:'-3s',eager:1})}${rkS(t.stk,'kupu',{a:'tr',x:'14%',y:'18%',w:'7%',m:'flut',eager:1})}</div>`:''}
-    <div class="tx">${mono?`<div class="mono">${esc((S.bride.nick||'')[0]||'')}${esc((S.groom.nick||'')[0]||'')}</div>`:''}<small>The Wedding of</small><h1>${esc(S.bride.nick)}<i>&amp;</i>${esc(S.groom.nick)}</h1>${d?`<div class="dt">${esc(fmtDate(d))}</div>`:''}${q?`<blockquote>${esc(q)}</blockquote>`:''}</div></aside>`;
+    <div class="tx">${mono?`<div class="mono">${pairKeys().map(w=>esc((S[w].nick||'')[0]||'')).join('')}</div>`:''}<small>The Wedding of</small><h1>${pairKeys().map(w=>esc(S[w].nick)).join('<i>&amp;</i>')}</h1>${d?`<div class="dt">${esc(fmtDate(d))}</div>`:''}${q?`<blockquote>${esc(q)}</blockquote>`:''}</div></aside>`;
 }
 // Foto lama yang resolusinya kecil jadi pecah kalau dibentang penuh: tampilkan sebagai foto berbingkai di atas latar foto yang diburamkan
 function sideRes(sh){
@@ -3192,7 +3202,7 @@ document.addEventListener('click', e=>{
 document.addEventListener('click', e=>{ const m=$('#acctMenu'); if(m && !m.hidden && !e.target.closest('.acct')) m.hidden=true; });
 
 /* ---------- Cloud: Supabase + Midtrans ---------- */
-const DATA_KEYS = ['groom','bride','events','opening','theme','accent','font','order','gift','wishesOn','music','musicSrc','musicStart','catering','arriveOn','wishlist','story','fontPair','waTpl','waTplR','albumOn','thanksMsg','thanksMsg2','thanked','gallery','galleryOn','groups','slug','quote','quoteMode','seats','seatsDefault','memMode','memMsg','cx','liveTheme','oldSlugs'];
+const DATA_KEYS = ['groom','bride','nameOrder','events','opening','theme','accent','font','order','gift','wishesOn','music','musicSrc','musicStart','catering','arriveOn','wishlist','story','fontPair','waTpl','waTplR','albumOn','thanksMsg','thanksMsg2','thanked','gallery','galleryOn','groups','slug','quote','quoteMode','seats','seatsDefault','memMode','memMsg','cx','liveTheme','oldSlugs'];
 const pickData = () => { const d={}; DATA_KEYS.forEach(k=>{ if(S[k]!==undefined) d[k]=S[k]; }); return d; };
 const toRow = g => ({invitation_id:CLOUD.inv.id, id:g.id, name:g.name, phone:g.phone||'', grp:g.group||'Tanpa grup', sessions:g.sessions||[], code:g.code, status:g.status, pax:g.pax||0, sent:!!g.sent, walkin:!!g.walkin, checkin:g.checkin||null, fam:g.fam||null, approved:g.approved!==false, arrive:g.arrive||''});
 const fromRow = r => { const g={id:r.id, name:r.name, phone:r.phone||'', group:r.grp||'Tanpa grup', sessions:r.sessions||[], code:r.code, status:r.status||'belum', pax:r.pax||0, sent:!!r.sent, walkin:!!r.walkin, fam:r.fam||null, arrive:r.arrive||''}; if(r.approved===false) g.approved=false; if(r.checkin) g.checkin=r.checkin; return g; };
@@ -3367,7 +3377,7 @@ async function guestLoad(){
   W = (data.wishes||[]).map(x=>({n:x.name, m:x.message, t:relTime(x.created_at), att:x.attending, show:true}));
   CLOUD.guest = data.guest ? fromRow({...data.guest}) : null;
   G = CLOUD.guest ? [CLOUD.guest] : [];
-  document.title = `Undangan ${S.bride.nick||''} & ${S.groom.nick||''}`;
+  document.title = `Undangan ${pairKeys().map(w=>S[w].nick||'').join(' & ')}`;
 }
 async function pinLoad(){
   if(!CLOUD.pin){ CLOUD.needPin=true; return; }
@@ -3972,7 +3982,7 @@ function gateTheme(){
   if(isCx(S.theme)){ document.documentElement.classList.add('gate-off'); try{ if(sl0 && CLOUD.guestMode && !CLOUD.notFound) localStorage.setItem('sp-gate:'+sl0, JSON.stringify({cx:1})); }catch(e){} return; }
   document.documentElement.classList.remove('gate-off');
   const look=gateLook(t); gateApply(g, look);
-  const n=$('#gateNames'); const n1=S.bride.nick||'', n2=S.groom.nick||''; if(n && n1 && n2){ n.innerHTML=`<small>The wedding of</small>${esc(n1)} &amp; ${esc(n2)}`; n.classList.add('on'); }
+  const n=$('#gateNames'); const [n1,n2]=pairKeys().map(w=>S[w].nick||''); if(n && n1 && n2){ n.innerHTML=`<small>The wedding of</small>${esc(n1)} &amp; ${esc(n2)}`; n.classList.add('on'); }
   g.classList.add('themed');
   // Simpan tampilan gerbang per undangan, supaya kunjungan berikutnya langsung pakai tema yang benar sejak detik pertama
   try{ const sl=(location.pathname.match(/^\/u\/([a-z0-9-]+)/)||[])[1]; if(sl && CLOUD.guestMode && !CLOUD.notFound) localStorage.setItem('sp-gate:'+sl, JSON.stringify({v:look.v, cls:look.cls, n1, n2})); }catch(e){}
