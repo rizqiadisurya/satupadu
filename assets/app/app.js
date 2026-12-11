@@ -460,7 +460,7 @@ const groomFirst = () => S.nameOrder==='groom';
 const pairKeys = () => groomFirst() ? ['groom','bride'] : ['bride','groom'];
 const nickOf = w => (S[w].nick || (S[w].name||'').split(' ')[0] || '');
 const nicks = () => pairKeys().map(nickOf);
-function nameOrderHTML(){ const v=S.nameOrder||''; return `<div class="field" id="nameOrderWrap" style="margin-top:4px"><span style="font-weight:700;font-size:13.5px" id="noLbl">Urutan nama di undangan</span><div class="seg" role="group" aria-labelledby="noLbl">${[['','Sesuai tema'],['bride','Wanita dulu'],['groom','Pria dulu']].map(([k,l])=>`<button type="button" data-nameorder="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><span class="hint">Berlaku di sampul, bagian mempelai, dan penutup. ${v==='groom'?`Tampil: ${esc(S.groom.nick||'Raka')} &amp; ${esc(S.bride.nick||'Sarah')}.`:v==='bride'?`Tampil: ${esc(S.bride.nick||'Sarah')} &amp; ${esc(S.groom.nick||'Raka')}.`:'Mengikuti susunan bawaan tema yang dipilih.'}</span></div>`; }
+function nameOrderHTML(){ const v=S.nameOrder||''; return `<div class="field" id="nameOrderWrap" style="margin-top:4px"><span style="font-weight:700;font-size:14px" id="noLbl">Urutan nama di undangan</span><div class="seg" role="group" aria-labelledby="noLbl">${[['','Sesuai tema'],['bride','Wanita dulu'],['groom','Pria dulu']].map(([k,l])=>`<button type="button" data-nameorder="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><span class="hint">Berlaku di sampul, bagian mempelai, dan penutup. ${v==='groom'?`Tampil: ${esc(S.groom.nick||'Raka')} &amp; ${esc(S.bride.nick||'Sarah')}.`:v==='bride'?`Tampil: ${esc(S.bride.nick||'Sarah')} &amp; ${esc(S.groom.nick||'Raka')}.`:'Mengikuti susunan bawaan tema yang dipilih.'}</span></div>`; }
 /* Amplop digital: rekening utama + rekening tambahan (S.gift.more) */
 const giftAccts = () => { const g=S.gift||{}; return [{bank:g.bank,acct:g.acct,holder:g.holder}, ...(Array.isArray(g.more)?g.more:[])].filter(a=>a&&String(a.acct||'').trim()); };
 const fontPair = () => FONT_PAIRS[S.fontPair] || null;
@@ -583,7 +583,7 @@ CX_THEMES.forEach(t=>{ t.cx=true; t.pat=()=>'none'; t.size='auto'; t.thumbImg=`/
 function cxTheme(id){ return (CX_THEMES||[]).find(t=>t.id===id) || null; }
 function isCx(id){ return !!cxTheme(id); }
 /* Bagian tema Custom yang bisa diurutkan & disembunyikan (quote selalu di atas, penutup selalu di bawah) */
-const CX_SECTIONS = [['couple','Mempelai'],['date','Tanggal & acara'],['dresscode','Dress code'],['gift','Wedding gift'],['rsvp','RSVP & ucapan'],['story','Cerita'],['gallery','Galeri']];
+const CX_SECTIONS = [['couple','Mempelai'],['date','Tanggal & acara'],['dresscode','Busana'],['gift','Amplop digital'],['rsvp','Konfirmasi hadir & ucapan'],['story','Cerita'],['gallery','Galeri']];
 function cxParents(p){ p=String(p||'').trim(); const m=p.match(/^(.*?)\s*(?:Bapak|Bpk\.?)\s+(.+?)\s*(?:&|dan)\s*(?:Ibu\.?)\s+(.+)$/i);
   if(!m) return {line:p, father:'', mother:''}; const l=m[1].trim().replace(/\s+dari$/i,''); return {line:l?l+' dari':'', father:m[2].trim(), mother:m[3].trim()}; }
 function cxTime(e){ if(!e) return ''; const tz=(typeof evTz==='function'?evTz(e):'WIB'); return e.start ? `${e.start}${e.end?' – '+e.end:''} ${tz}` : ''; }
@@ -714,20 +714,20 @@ function cxEditorHTML(){
     fx('guestDefault','Sapaan tamu bawaan',d.guestDefault,{hint:'Diganti otomatis dengan nama tamu dari link.'}),
     fx('hashtag','Hashtag',d.hashtag,{opt:1}),
     t.dir==='photobox'?fx('couple.groom.knownFor','Known for (pria)',d.couple.groom.knownFor,{opt:1})+fx('couple.groom.bio','Bio singkat (pria)',d.couple.groom.bio,{area:1,opt:1})+fx('couple.bride.knownFor','Known for (wanita)',d.couple.bride.knownFor,{opt:1})+fx('couple.bride.bio','Bio singkat (wanita)',d.couple.bride.bio,{area:1,opt:1}):'',
-    fx('dresscode.text','Dress code',d.dresscode&&d.dresscode.text,{opt:1}),
+    fx('dresscode.text','Busana (dress code)',d.dresscode&&d.dresscode.text,{opt:1}),
     fx('gift.shipText','Teks kirim kado',d.gift.shipText,{area:1,opt:1}),
     fx('gift.address','Alamat kirim kado',d.gift.address,{area:1,opt:1,hint:'Kosongkan kalau alamat dibagikan lewat WhatsApp.'}),
     fx('closing.text','Teks penutup',d.closing&&d.closing.text,{area:1,rows:4})
   ].join('');
   const L=CX_LOOK[t.dir]||{pal:[],font:[]}, lk=cxLook(t), lang=cxLang(t);
-  const look=`<div class="field"><span style="font-weight:700;font-size:13.5px">Warna</span><div class="cx-pal" role="group" aria-label="Warna tema">${L.pal.map(([k,l,c])=>`<button type="button" data-cxpal="${k}" aria-pressed="${(lk.pal||'')===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join('')}</div></div>
-    <div class="field" style="margin-top:16px"><span style="font-weight:700;font-size:13.5px">Huruf nama &amp; judul</span><div class="cx-pal" role="group" aria-label="Huruf">${L.font.map(([k,l,f])=>`<button type="button" data-cxfont="${k}" aria-pressed="${(lk.font||'')===k}"><span style="font-family:${f};font-size:19px">${esc(S.bride.nick||'Sarah')}</span><small>${esc(l)}</small></button>`).join('')}</div></div>
-    <div class="field" style="margin-top:16px"><span style="font-weight:700;font-size:13.5px">Bahasa undangan</span><div class="seg" role="group" aria-label="Bahasa">${[['id','Indonesia'],['en','English']].map(([k,l])=>`<button type="button" data-cxlang="${k}" aria-pressed="${lang===k}">${l}</button>`).join('')}</div><span class="hint">Mengganti teks bawaan tema (judul bagian, tombol, hari). Isi yang kalian tulis sendiri tidak ikut diterjemahkan.</span></div>`;
+  const look=`<div class="field"><span style="font-weight:700;font-size:14px">Warna</span><div class="cx-pal" role="group" aria-label="Warna tema">${L.pal.map(([k,l,c])=>`<button type="button" data-cxpal="${k}" aria-pressed="${(lk.pal||'')===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join('')}</div></div>
+    <div class="field" style="margin-top:16px"><span style="font-weight:700;font-size:14px">Huruf nama &amp; judul</span><div class="cx-pal" role="group" aria-label="Huruf">${L.font.map(([k,l,f])=>`<button type="button" data-cxfont="${k}" aria-pressed="${(lk.font||'')===k}"><span style="font-family:${f};font-size:19px">${esc(S.bride.nick||'Sarah')}</span><small>${esc(l)}</small></button>`).join('')}</div></div>
+    <div class="field" style="margin-top:16px"><span style="font-weight:700;font-size:14px">Bahasa undangan</span><div class="seg" role="group" aria-label="Bahasa">${[['id','Indonesia'],['en','English']].map(([k,l])=>`<button type="button" data-cxlang="${k}" aria-pressed="${lang===k}">${l}</button>`).join('')}</div><span class="hint">Mengganti teks bawaan tema (judul bagian, tombol, hari). Isi yang kalian tulis sendiri tidak ikut diterjemahkan.</span></div>`;
   return `<div class="cx-ed">
     ${look}
-    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:13.5px">Susunan undangan</span><ol class="sec-order" data-sort="cx">${rows}</ol><span class="hint">Sampul dan ayat selalu di atas, penutup selalu di bawah. Matikan bagian yang tidak kalian pakai.</span></div>
-    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:13.5px">Foto di setiap bingkai</span><div class="cx-phs">${phs}</div><span class="hint">Yang bertanda “Contoh” masih memakai foto contoh. Ganti semuanya sebelum dibagikan, ya.</span></div>
-    <div style="margin-top:22px"><span style="font-weight:700;font-size:13.5px;display:block;margin-bottom:8px">Teks khusus tema ini</span>${texts}</div>
+    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:14px">Susunan undangan</span><ol class="sec-order" data-sort="cx">${rows}</ol><span class="hint">Sampul dan ayat selalu di atas, penutup selalu di bawah. Matikan bagian yang tidak kalian pakai.</span></div>
+    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:14px">Foto di setiap bingkai</span><div class="cx-phs">${phs}</div><span class="hint">Yang bertanda “Contoh” masih memakai foto contoh. Ganti semuanya sebelum dibagikan, ya.</span></div>
+    <div style="margin-top:22px"><span style="font-weight:700;font-size:14px;display:block;margin-bottom:8px">Teks khusus tema ini</span>${texts}</div>
   </div>`;
 }
 function cxSetPath(path, v){ S.cx=S.cx||{}; const ks=path.split('.'); let o=S.cx; ks.slice(0,-1).forEach(k=>{ o[k]=o[k]&&typeof o[k]==='object'?o[k]:{}; o=o[k]; }); o[ks[ks.length-1]]=v; }
@@ -766,9 +766,9 @@ const CX_PANEL_DEF = {
   sampul:['Sampul & pembuka','mail',['quote'], null],
   couple:['Mempelai','heart',['couple'],'cx.sections.couple'],
   date:['Tanggal & acara','cal',['date','event'],'cx.sections.date'],
-  dresscode:['Dress code','users',['dresscode'],'cx.sections.dresscode'],
-  gift:['Wedding gift','gift',['gift'],'gift.on'],
-  rsvp:['RSVP & ucapan','rsvp',['rsvp'],'wishesOn'],
+  dresscode:['Busana','users',['dresscode'],'cx.sections.dresscode'],
+  gift:['Amplop digital','gift',['gift'],'gift.on'],
+  rsvp:['Konfirmasi hadir & ucapan','rsvp',['rsvp'],'wishesOn'],
   story:['Cerita','heart',['story'],'story.on'],
   gallery:['Galeri','camera',['gallery'],'cx.sections.gallery'],
   closing:['Penutup','text',['closing'],'cx.sections.closing']
@@ -809,7 +809,7 @@ function cxPhotoKeys(sec){ const t=cxTheme(S.theme); if(!t) return []; const D=c
 function cxPhotosHTML(keys, opts={}){
   const t=cxTheme(S.theme); if(!t||!keys.length) return ''; const d=cxData(t.id), X=S.cx||{}, D=((window.INVITE_DEFAULTS||{})[t.dir]||{}).photos||{};
   const phs=keys.map(k=>{ const mine=d.photos[k]!==D[k], v=cxPhotoSrc(t, d.photos[k]); return `<div class="cx-ph${mine?' mine':''}"><label><img src="${esc(v)}" alt="" loading="lazy"><input type="file" accept="image/*" data-cxph="${k}" hidden><span class="cx-ph-l">${esc(CX_PH_LABEL(k))}</span><span class="cx-ph-b">${mine?'Ganti':'Unggah'}</span></label>${(X.photos||{})[k]?`<button type="button" class="linkbtn" data-cxphx="${k}">Hapus</button>`:mine?'<small class="muted">Dari foto kalian</small>':'<small class="cx-sample">Contoh</small>'}</div>`; }).join('');
-  return `<div class="field"><span style="font-weight:700;font-size:13.5px">${opts.title||'Foto'}</span><div class="cx-phs">${phs}</div>${opts.hint?`<span class="hint">${opts.hint}</span>`:''}</div>`;
+  return `<div class="field"><span style="font-weight:700;font-size:14px">${opts.title||'Foto'}</span><div class="cx-phs">${phs}</div>${opts.hint?`<span class="hint">${opts.hint}</span>`:''}</div>`;
 }
 const cxFx=(k,l,v,o={})=>`<div class="field"><label for="cx-${k.replace(/\W/g,'-')}">${l}${o.opt?' <span class="opt-l">opsional</span>':''}</label>${o.area?`<textarea class="input" rows="${o.rows||3}" id="cx-${k.replace(/\W/g,'-')}" data-cxk="${k}" placeholder="${esc(o.ph||'')}">${esc(v||'')}</textarea>`:`<input class="input" id="cx-${k.replace(/\W/g,'-')}" data-cxk="${k}" value="${esc(v||'')}" placeholder="${esc(o.ph||'')}">`}${o.hint?`<span class="hint">${o.hint}</span>`:''}</div>`;
 function cxSecHead(id){
@@ -822,9 +822,9 @@ function cxSecHead(id){
 function cxLookHTML(){
   if(!document.getElementById('cx-fontprev')){ const l=document.createElement('link'); l.id='cx-fontprev'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Great+Vibes&family=Parisienne&family=Yellowtail&family=Dancing+Script:wght@600&family=Satisfy&family=Permanent+Marker&family=Rock+Salt&family=Amatic+SC:wght@700&family=Alex+Brush&family=Allura&family=Playfair+Display:wght@500&family=Bodoni+Moda:wght@500&family=Cormorant+Garamond:wght@500&family=Italiana&family=Cinzel:wght@500&family=Fredoka:wght@600&family=Lobster&family=Gluten:wght@600&family=Poiret+One&family=DM+Serif+Display&family=Caveat:wght@600&family=Pacifico&family=Fraunces:wght@500&family=Josefin+Sans:wght@500&display=swap'; document.head.appendChild(l); }
   const t=cxTheme(S.theme); if(!t) return ''; const L=CX_LOOK[t.dir]||{pal:[],font:[]}, lk=cxLook(t), lang=cxLang(t);
-  return `<div class="cx-ed"><div class="field"><span style="font-weight:700;font-size:13.5px">Warna</span><div class="cx-pal" role="group" aria-label="Warna tema">${L.pal.map(([k,l,c])=>`<button type="button" data-cxpal="${k}" aria-pressed="${(lk.pal||'')===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join('')}</div></div>
-    <div class="field"><span style="font-weight:700;font-size:13.5px">Huruf nama &amp; judul</span><div class="cx-pal" role="group" aria-label="Huruf">${L.font.map(([k,l,f])=>`<button type="button" data-cxfont="${k}" aria-pressed="${(lk.font||'')===k}"><span style="font-family:${f};font-size:19px">${esc(S.bride.nick||'Sarah')}</span><small>${esc(l)}</small></button>`).join('')}</div></div>
-    <div class="field"><span style="font-weight:700;font-size:13.5px">Bahasa undangan</span><div class="seg" role="group" aria-label="Bahasa">${[['id','Indonesia'],['en','English']].map(([k,l])=>`<button type="button" data-cxlang="${k}" aria-pressed="${lang===k}">${l}</button>`).join('')}</div><span class="hint">Mengganti teks bawaan tema (judul bagian, tombol, hari). Isi yang kalian tulis sendiri tidak ikut diterjemahkan.</span></div></div>`;
+  return `<div class="cx-ed"><div class="field"><span style="font-weight:700;font-size:14px">Warna</span><div class="cx-pal" role="group" aria-label="Warna tema">${L.pal.map(([k,l,c])=>`<button type="button" data-cxpal="${k}" aria-pressed="${(lk.pal||'')===k}"><i style="background:${c}"></i>${esc(l)}</button>`).join('')}</div></div>
+    <div class="field"><span style="font-weight:700;font-size:14px">Huruf nama &amp; judul</span><div class="cx-pal" role="group" aria-label="Huruf">${L.font.map(([k,l,f])=>`<button type="button" data-cxfont="${k}" aria-pressed="${(lk.font||'')===k}"><span style="font-family:${f};font-size:19px">${esc(S.bride.nick||'Sarah')}</span><small>${esc(l)}</small></button>`).join('')}</div></div>
+    <div class="field"><span style="font-weight:700;font-size:14px">Bahasa undangan</span><div class="seg" role="group" aria-label="Bahasa">${[['id','Indonesia'],['en','English']].map(([k,l])=>`<button type="button" data-cxlang="${k}" aria-pressed="${lang===k}">${l}</button>`).join('')}</div><span class="hint">Mengganti teks bawaan tema (judul bagian, tombol, hari). Isi yang kalian tulis sendiri tidak ikut diterjemahkan.</span></div></div>`;
 }
 function cxPick(html, sel){ const d=document.createElement('div'); d.innerHTML=html; const n=d.querySelector(sel); return n ? n.outerHTML : ''; }
 function cxPanelBody(id){
@@ -1288,8 +1288,8 @@ $('#themeSearch').addEventListener('input',e=>{ catQ=e.target.value; renderCatal
 
 /* ---------- Pricing ---------- */
 const PLANS = [
-  {id:'coba', name:'Coba', price:0, note:'gratis', tag:'Gratis dicoba', fit:'Untuk kalian yang ingin melihat hasilnya dulu sebelum memutuskan.', sum:'Semua tema · Pratinjau penuh', cta:'Mulai gratis'},
-  {id:'undangan', name:'Undangan', price:129000, note:'sekali bayar', tag:'Cantik & berkesan', fit:'Untuk kalian yang ingin undangan cantik, lengkap dengan cerita dan kenangan dari tamu.', sum:'Semua tema Lukisan · Ucapan, doa & amplop · Album foto dari tamu', cta:'Pilih Undangan'},
+  {id:'coba', name:'Coba', price:0, note:'gratis', tag:'Gratis dicoba', fit:'Untuk kalian yang ingin melihat hasilnya dulu sebelum memutuskan.', sum:'Semua tema · Pratinjau penuh', cta:'Coba gratis'},
+  {id:'undangan', name:'Undangan', price:129000, note:'sekali bayar', tag:'Cantik & berkesan', fit:'Untuk kalian yang ingin undangan cantik, lengkap dengan cerita dan kenangan dari tamu.', sum:'Semua tema Lukisan · Ucapan, doa, amplop & kado patungan · Album foto dari tamu', cta:'Pilih Undangan'},
   {id:'tamu', name:'Undangan Lengkap', price:349000, note:'sekali bayar', tag:'Paling lengkap', fit:'Buat acara besar. Semua beres, dari sebar undangan sampai sambut tamu di hari H.', feature:1, sum:'Semua di Undangan · Kirim WA berurutan · Pengingat · QR check-in', cta:'Pilih Undangan Lengkap'},
   {id:'custom', name:'Custom', price:499000, note:'sekali bayar', tag:'Tema Custom', fit:'Buat kalian yang mau undangan penuh foto dan bebas diatur: urutan bagian, bagian yang tampil, sampai foto di setiap bingkai.', sum:'Fitur Undangan Lengkap (tanpa kado patungan) · Tema Custom · Editor bebas atur', cta:'Pilih Custom'}
 ];
@@ -1311,7 +1311,7 @@ const FEATS = [
     ['Bebas edit sampai 30 hari setelah acara', 0,1,1]
   ]],
   ['Tamu & konfirmasi', [
-    ['RSVP, ucapan & doa', 0,1,1],
+    ['Konfirmasi hadir, ucapan & doa', 0,1,1],
     ['Amplop digital', 0,1,1],
     ['Kado patungan (tema Lukisan)', 0,1,1],
     ['Daftar tamu & status per nama', 0,1,1, 1],
@@ -1429,7 +1429,7 @@ function evMoreHTML(e,k){
       <div class="field"><label for="ez${k}">Zona waktu</label><select class="input" id="ez${k}" data-bind="events.${k}.tz">${['WIB','WITA','WIT'].map(z=>`<option value="${z}" ${evTz(e)===z?'selected':''}>${z}</option>`).join('')}</select><span class="hint">Tamu dari zona lain otomatis melihat jam versi tempatnya.</span></div>
       <div class="field"><label for="el${k}">Link siaran langsung</label><input class="input" id="el${k}" data-bind="events.${k}.live" value="${esc(e.live||'')}" type="url" inputmode="url" placeholder="youtube.com/live/…" autocomplete="off"><span class="hint">YouTube, Instagram Live, atau Zoom. Kosongkan kalau tidak ada.</span></div>
       <div class="field full"><label for="er${k}">Susunan acara</label><textarea class="input" id="er${k}" data-bind="events.${k}.rundown" rows="4" placeholder="${esc('08.00 Akad nikah\n09.00 Sungkeman & foto keluarga\n09.30 Ramah tamah')}">${esc(e.rundown||'')}</textarea><span class="hint">Satu baris satu kegiatan, diawali jamnya.</span></div>
-      <div class="field full"><label for="eo${k}">Dress code</label><input class="input" id="eo${k}" data-bind="events.${k}.dress" value="${esc(e.dress||'')}" placeholder="Semi-formal, nyaman untuk taman. Hindari warna putih, ya." autocomplete="off"></div>
+      <div class="field full"><label for="eo${k}">Busana (dress code)</label><input class="input" id="eo${k}" data-bind="events.${k}.dress" value="${esc(e.dress||'')}" placeholder="Semi-formal, nyaman untuk taman. Hindari warna putih, ya." autocomplete="off"></div>
       <div class="field full"><span class="lbl-s">Palet warna dress code <span class="muted" style="font-weight:500">(pilih sampai 4)</span></span><div class="dc-pick" role="group" aria-label="Palet warna dress code">${DC_COLORS.map(([c,nm])=>`<button type="button" data-dcol="${k}" data-c="${c}" aria-pressed="${cols.includes(c)}" title="${nm}"><i style="background:${c}"></i><span>${nm}</span></button>`).join('')}</div></div>
     </div></details>`;
 }
@@ -1455,7 +1455,7 @@ function renderStepper(){
     <button type="button" data-step="${i}" ${i===S.step?'aria-current="step"':''} class="${i!==S.step&&seen(i)&&stepDone(i)?'done':''}">
       <span class="k">${i!==S.step&&seen(i)&&stepDone(i)?ico('check'):i+1}</span><span>${s.k}<small>${s.d}</small></span>
     </button>`).join('');
-  $('#mobileProgress').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13.5px;font-weight:700"><span>Langkah ${S.step+1} dari 5 · ${stepsNow()[S.step].k}</span><span class="muted" style="font-weight:600">Tersimpan otomatis</span></div><div class="stack" style="height:6px;margin-bottom:18px"><span style="width:${(S.step+1)*20}%;background:var(--beet)"></span></div>`;
+  $('#mobileProgress').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;font-weight:700"><span>Langkah ${S.step+1} dari 5 · ${stepsNow()[S.step].k}</span><span class="muted" style="font-weight:600">Tersimpan otomatis</span></div><div class="stack" style="height:6px;margin-bottom:18px"><span style="width:${(S.step+1)*20}%;background:var(--beet)"></span></div>`;
 }
 /* kolom yang masih berisi data contoh tampil kosong dengan contoh sebagai placeholder; pratinjau tetap memakai contoh */
 const SAMPLE_BIND = /^(bride|groom)\.(name|nick|parents|ig)$|^events\.\d+\.(venue|address)$|^gift\.(acct|holder)$/;
@@ -1493,7 +1493,7 @@ function renderStepCore(onlyHTML, iOverride){
     h = `<span class="eyebrow">Langkah 2 dari 5</span><h2>Kapan dan di mana acaranya?</h2><p class="sub">Tiap acara punya tombol peta dan simpan ke kalender. Tamu anti nyasar, anti lupa tanggal.</p>${cxDir()==='photobox'?`<div class="ed-note" style="margin-bottom:14px">${ico('cal')}<div><b>Tema Photobox menampilkan satu acara utama</b><span class="muted">Yang tampil acara resepsi (atau acara pertama kalau tidak ada resepsi). Susunan acara dan siaran langsung dari acara lain tetap ikut tampil.</span></div></div>`:''}
     ${S.events.map((e,k)=>`<fieldset class="fieldset"><legend>Acara ${k+1}</legend><div class="fgrid">
       ${fld('et'+k,'Nama acara',e.type,{bind:`events.${k}.type`,ph:'Akad Nikah / Pemberkatan / Resepsi'})}
-      ${fld('ed'+k,'Tanggal',e.date,{bind:`events.${k}.date`,type:'date',star:1})}
+      ${fld('ed'+k,'Tanggal',e.date,{bind:`events.${k}.date`,type:'date',star:1,hint:`<span id="edd${k}">${e.date?fmtDate(e.date):''}</span>`})}
       ${fld('es'+k,'Mulai',e.start,{bind:`events.${k}.start`,ph:'08.00'})}
       ${fld('ee'+k,'Selesai <span class="opt-l">opsional</span>',e.end,{bind:`events.${k}.end`,ph:'10.00',hint:'Kosongkan bila sampai selesai'})}
       ${fld('ev'+k,'Nama tempat',e.venue,{bind:`events.${k}.venue`,full:1,star:1,ph:'Gedung / masjid / rumah'})}
@@ -1541,7 +1541,7 @@ function renderStepCore(onlyHTML, iOverride){
       <div class="toggle-row" style="flex-wrap:wrap"><div><b>Musik latar</b><div class="muted" style="font-size:14px">Musik mengalun pelan saat tamu membuka undangan. Mau hening? Tamu bisa matikan sekali ketuk.</div></div><label class="switch"><input type="checkbox" data-bind="music" ${S.music?'checked':''} aria-label="Musik latar"><span></span></label>
         ${S.music?musicPickerHTML():''}</div>
     </div>
-    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:13.5px">Urutan bagian undangan</span><ol class="sec-order" data-sort="lk">${secOrder().map((k,i,arr)=>{ const off=(k==='galeri'&&(!S.galleryOn||!S.gallery.length))||(k==='hadiah'&&!S.gift.on)||(k==='kado'&&!(S.wishlist&&S.wishlist.on&&S.wishlist.items.length))||(k==='cerita'&&!(S.story&&S.story.on&&S.story.items.length))||(k==='ucapan'&&!S.wishesOn); return `<li class="${off?'off':''}" data-k="${k}"><span class="drag" aria-hidden="true" title="Geser untuk pindah"><svg viewBox="0 0 10 16" width="10" height="16"><g fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></g></svg></span><span class="num muted">${i+1}</span><b>${SECTION_LABELS[k]}</b>${off?'<span class="chip">Tidak tampil</span>':''}<span class="mv"><button type="button" class="btn btn-ghost btn-sm" data-move="${k}" data-dir="-1" ${i===0?'disabled':''} aria-label="Naikkan ${SECTION_LABELS[k]}">↑</button><button type="button" class="btn btn-ghost btn-sm" data-move="${k}" data-dir="1" ${i===arr.length-1?'disabled':''} aria-label="Turunkan ${SECTION_LABELS[k]}">↓</button></span></li>`; }).join('')}</ol><span class="hint">Sampul selalu di paling atas, ucapan terima kasih selalu di paling bawah.</span></div>`;
+    <div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:14px">Urutan bagian undangan</span><ol class="sec-order" data-sort="lk">${secOrder().map((k,i,arr)=>{ const off=(k==='galeri'&&(!S.galleryOn||!S.gallery.length))||(k==='hadiah'&&!S.gift.on)||(k==='kado'&&!(S.wishlist&&S.wishlist.on&&S.wishlist.items.length))||(k==='cerita'&&!(S.story&&S.story.on&&S.story.items.length))||(k==='ucapan'&&!S.wishesOn); return `<li class="${off?'off':''}" data-k="${k}"><span class="drag" aria-hidden="true" title="Geser untuk pindah"><svg viewBox="0 0 10 16" width="10" height="16"><g fill="currentColor"><circle cx="2" cy="2" r="1.5"/><circle cx="8" cy="2" r="1.5"/><circle cx="2" cy="8" r="1.5"/><circle cx="8" cy="8" r="1.5"/><circle cx="2" cy="14" r="1.5"/><circle cx="8" cy="14" r="1.5"/></g></svg></span><span class="num muted">${i+1}</span><b>${SECTION_LABELS[k]}</b>${off?'<span class="chip">Tidak tampil</span>':''}<span class="mv"><button type="button" class="btn btn-ghost btn-sm" data-move="${k}" data-dir="-1" ${i===0?'disabled':''} aria-label="Naikkan ${SECTION_LABELS[k]}">↑</button><button type="button" class="btn btn-ghost btn-sm" data-move="${k}" data-dir="1" ${i===arr.length-1?'disabled':''} aria-label="Turunkan ${SECTION_LABELS[k]}">↓</button></span></li>`; }).join('')}</ol><span class="hint">Sampul selalu di paling atas, ucapan terima kasih selalu di paling bawah.</span></div>`;
   }
   if(i===4){
     const sl = sampleLeft();
@@ -1551,7 +1551,7 @@ function renderStepCore(onlyHTML, iOverride){
     h = `<span class="eyebrow">Langkah 5 dari 5</span><h2>${S.published?'Undangan kalian sudah tayang':'Siap disebar ke tamu?'}</h2><p class="sub">${S.published?'Undangan kalian sudah bisa dibuka tamu. Kirim dari dashboard, dan ubah isinya kapan saja perlu.':'Cek sekali lagi, lalu pilih alamat link kalian. Habis bayar, undangan langsung bisa dikirim ke semua tamu. Tidak cocok? Ada garansi uang kembali 7 hari.'}</p>
     <ul class="check-list">${checks.map(([l,ok,k])=>`<li>${ok?`<span class="status s-ok" style="padding:4px">${ico('check')}</span>`:`<span class="status s-wait" style="padding:4px">!</span>`}${l}<span class="st">${ok?'<span class="muted">Lengkap</span>':`<button type="button" class="btn btn-soft btn-sm" data-step="${k}">Lengkapi</button>`}</span></li>`).join('')}</ul>
     <div class="field"><label for="slug">Alamat undangan</label><div class="slug"><span>${pubHost()}</span><input id="slug" data-bind="slug" value="${esc(S.slug)}" autocomplete="off" aria-describedby="slugHint"></div><span class="hint" id="slugHint">Pakai huruf kecil, angka, dan tanda strip. Link ini yang dilihat tamu, jadi buat yang mudah diingat.</span><span class="err" hidden></span></div>
-    ${S.published?'':`<div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:13.5px">Paket</span><div class="plan-pick">
+    ${S.published?'':`<div class="field" style="margin-top:22px"><span style="font-weight:700;font-size:14px">Paket</span><div class="plan-pick">
       ${PLANS.filter(p=>p.price).map(p=>`<label><input type="radio" name="plan" value="${p.id}" ${S.plan===p.id?'checked':''}><span><b>${p.name}</b><small>${esc(p.sum)}</small></span><b class="num">${rupiah(p.price)}</b></label>`).join('')}
     </div></div>`}
     ${ready?'':'<p class="err" style="margin-top:14px;color:var(--warn);font-weight:600">Lengkapi yang bertanda ! dulu, agar tamu tidak melihat bagian yang masih kosong.</p>'}`;
@@ -1570,6 +1570,7 @@ let pvT;
 function refreshPreview(){ clearTimeout(pvT); pvT=setTimeout(()=>{ const cxs = EDIT.on ? $('#edScreen') : $('#builderScreen'); if(cxs && isCx(S.theme)){ const f=cxs.querySelector('iframe.cx-frame'); if(f && f.dataset.cx===S.theme){ cxPost(f); if(EDIT.on){ CX_PICKED=true; edMark(); } return; } } if(EDIT.on){ const s=$('#edScreen'); const top=s.scrollTop; s.innerHTML = invHTML({idp:'e', watermark:!S.published, guest:'Bapak Budi & Keluarga', mem:EDIT.panel==='kenangan'}); s.scrollTop=top; bindInv(s); edMark(); return; } const s=$('#builderScreen'); const top=s.scrollTop; s.innerHTML = invHTML({idp:'b', watermark:!S.published, guest:'Bapak Budi & Keluarga'}); s.scrollTop=top; bindInv(s); },120); }
 $('#stepForm').addEventListener('input', e=>{
   const b = e.target.dataset.bind; if(!b) return;
+  { const m=b.match(/^events\.(\d+)\.date$/); if(m){ const h=document.getElementById('edd'+m[1]); if(h) h.textContent = e.target.value ? fmtDate(e.target.value) : ''; } }
   let v = e.target.type==='checkbox' ? e.target.checked : e.target.value;
   if(b==='slug'){ v = v.toLowerCase().replace(/[^a-z0-9-]/g,'-').replace(/-+/g,'-'); }
   /* kolom contoh dikosongkan lagi: pratinjau kembali ke contoh, tanda "data contoh" tetap aktif */
@@ -1621,7 +1622,7 @@ $('#stepForm').addEventListener('click', e=>{
   const a=e.target.closest('[data-acc]'); if(a){ S.accent=a.dataset.acc||null; save(); renderStep(); refreshPreview(); }
   const fo=e.target.closest('[data-font]'); if(fo){ S.font=fo.dataset.font; save(); renderStep(); refreshPreview(); }
   const gad=e.target.closest('[data-giftadd]'); if(gad){ S.gift.more=[...(S.gift.more||[]), {bank:'',acct:'',holder:S.gift.holder||''}]; save(); renderStep(); refreshPreview(); setTimeout(()=>{ const f=document.getElementById('gmb'+(S.gift.more.length-1)); if(f) f.focus(); },0); return; }
-  const grm=e.target.closest('[data-giftrm]'); if(grm){ S.gift.more.splice(+grm.dataset.giftrm,1); save(); renderStep(); refreshPreview(); return; }
+  const grm=e.target.closest('[data-giftrm]'); if(grm){ const k=+grm.dataset.giftrm, [acc]=S.gift.more.splice(k,1); save(); renderStep(); refreshPreview(); if(acc && (acc.bank||acc.acct)) toast(`Rekening ${acc.bank||k+2} dihapus`, ()=>{ S.gift.more.splice(Math.min(k,S.gift.more.length),0,acc); save(); renderStep(); refreshPreview(); }); return; }
   const nob=e.target.closest('[data-nameorder]'); if(nob){ S.nameOrder=nob.dataset.nameorder||null; save(); renderStep(); refreshPreview(); return; }
   const fpb=e.target.closest('[data-fpair]'); if(fpb){ const k=fpb.dataset.fpair; S.fontPair = k==='tema'?null:k; S.font='tema'; save(); renderStep(); refreshPreview(); }
 });
@@ -1954,7 +1955,7 @@ function renderEditor(){
           <button type="button" class="btn btn-ghost btn-sm" data-act="view-as" data-id="">${ico('eye')}<span>Lihat sebagai tamu</span></button>
           <span id="edPub"></span>
         </div></header>
-      <div class="ed-body">
+      <div class="ed-body"><h1 class="sr-only">Edit undangan</h1>
         <nav class="ed-rail" id="edRail" aria-label="Bagian undangan"></nav>
         <div class="ed-canvas"><div id="cxTryBar"></div><div class="ed-device hp" id="edDevice"><div class="screen" id="edScreen"></div></div><p class="ed-hint">${ico('edit')}Klik bagian mana saja di pratinjau untuk mengeditnya</p></div>
         <aside class="ed-insp" id="edInsp" aria-label="Pengaturan bagian"><div class="ed-grab" aria-hidden="true"></div><div class="ed-insp-h"><div><span class="eyebrow" id="edInspG"></span><h2 id="edInspT"></h2></div><button type="button" class="btn btn-primary btn-sm ed-done" data-act="ed-done">Selesai</button></div><div class="ed-insp-b" id="edInspBody"></div></aside>
@@ -1996,8 +1997,10 @@ document.addEventListener('keydown', e=>{
 let guestBig=false, guestMusic=true, guestId=null;
 const guestObj = () => CLOUD.guestMode ? CLOUD.guest : (guestId ? G.find(g=>g.id===guestId) : null);
 const guestLabel = () => guestObj()?.name || (CLOUD.guestMode ? 'Bapak/Ibu/Saudara/i' : 'Bapak Budi & Keluarga');
+function gTipOnce(){ try{ return !sessionStorage.getItem('sp-gtip'); }catch(e){ return false; } }
 function renderGuest(){
   if(cxDraft() && !CLOUD.guestMode && S.liveTheme){ const keep=S.theme; S.theme=S.liveTheme; try{ return renderGuest(); } finally { S.theme=keep; } }
+  { const h=$('#guestH1'); if(h) h.textContent=`Undangan pernikahan ${pairKeys().map(w=>S[w].nick||'').filter(Boolean).join(' & ')}`; }
   const t = themeById(S.theme);
   const sh = $('#guestShell');
   if(isCx(S.theme)){ sh.removeAttribute('style'); const f=sh.querySelector('iframe.cx-frame'); if(f && f.dataset.cx===S.theme){ cxPost(f); return; } sh.innerHTML=`<div class="cx-guest">${cxFrameHTML(S.theme,{guest:CLOUD.guestMode?guestLabel():''})}</div>`; return; }
@@ -2006,12 +2009,12 @@ function renderGuest(){
   sh.innerHTML = `${guestSide(t)}
     <div class="guest-col locked" id="guestCol">
       <div class="g-top">${CLOUD.guestMode?'<span></span>':`<a class="pill-btn" href="#${g?'dashboard':'beranda'}" aria-label="Kembali">← ${g?'Dashboard':'Sakara'}</a>`}
-        <span style="display:flex;gap:8px"><button class="pill-btn" data-act="g-big" aria-pressed="${guestBig}" aria-label="Perbesar teks" style="${guestBig?'background:var(--beet);color:#fff':''}">Aa</button><button class="pill-btn" data-act="g-music" aria-pressed="${guestMusic}" aria-label="${guestMusic?'Matikan musik':'Nyalakan musik'}">${ico(guestMusic&&S.music?'music':'mute')}</button></span></div>
+        <span style="display:flex;gap:8px;position:relative"><button class="pill-btn" data-act="g-big" aria-pressed="${guestBig}" aria-label="Perbesar teks" title="Perbesar teks" style="${guestBig?'background:var(--beet);color:#fff':''}">Aa</button><button class="pill-btn" data-act="g-music" aria-pressed="${guestMusic}" aria-label="${guestMusic?'Matikan musik':'Nyalakan musik'}" title="${guestMusic?'Matikan musik':'Nyalakan musik'}">${ico(guestMusic&&S.music?'music':'mute')}</button>${gTipOnce()?'<span class="g-tip" aria-hidden="true">Aa: perbesar teks · ♪: musik</span>':''}</span></div>
       <div id="guestInv" style="margin-top:-58px">${invHTML({gate:true, idp:'g', guest:guestLabel(), guestObj:g, big:guestBig})}</div>
       <nav class="g-nav" aria-label="Navigasi undangan">
         ${memActive()?`<button data-go="g-kenangan">${ico('heart')}Kenangan</button><button data-go="g-acara">${ico('cal')}Acara</button>`:`<button data-go="g-acara">${ico('cal')}Acara</button><button data-go="g-rsvp">${ico('rsvp')}RSVP</button>`}
         <button data-go="g-acara" data-map="1">${ico('pin')}Peta</button>
-        ${S.gift.on?`<button data-go="g-hadiah">${ico('gift')}Hadiah</button>`:`<button data-go="g-salam">${ico('heart')}Mempelai</button>`}
+        ${S.gift.on?`<button data-go="g-hadiah">${ico('gift')}Amplop</button>`:`<button data-go="g-salam">${ico('heart')}Mempelai</button>`}
         ${S.wishesOn?`<button data-go="g-ucapan">${ico('chat')}Ucapan</button>`:`<button data-go="g-cover">${ico('home')}Awal</button>`}
       </nav>
     </div>`;
@@ -2042,7 +2045,7 @@ function sideRes(sh){
 }
 function openGuest(){
   startBgm();
-  const col=$('#guestCol'); if(!col.classList.contains('locked')) return; col.classList.remove('locked'); document.body.style.overflow='';
+  const col=$('#guestCol'); if(!col.classList.contains('locked')) return; col.classList.remove('locked'); document.body.style.overflow=''; setTimeout(()=>{ const tp=document.querySelector('.g-tip'); if(tp){ tp.classList.add('on'); try{ sessionStorage.setItem('sp-gtip','1'); }catch(e){} } },700);
   openCover();
 }
 
@@ -2052,7 +2055,7 @@ let dTab='ringkasan', gQ='', gStatus='semua', gGroup='semua', sel=new Set();
 const GPAGE=30; let gLimit=GPAGE, gSig='';
 const isPrep = () => !DEMO.on && !S.published && !!S.user;
 const dtList = () => isPrep() ? DT.filter(([k])=>['tamu','keluarga'].includes(k)) : DT;
-const DT = [['ringkasan','Ringkasan','home'],['tamu','Tamu','users'],['keluarga','Keluarga','family'],['katering','Katering','food'],['harih','Hari H','qr'],['ucapan','Ucapan','chat'],['kenangan','Kenangan','heart'],['hadiah','Hadiah','gift']];
+const DT = [['ringkasan','Ringkasan','home'],['tamu','Tamu','users'],['keluarga','Keluarga','family'],['katering','Katering','food'],['harih','Hari H','qr'],['ucapan','Ucapan & doa','chat'],['kenangan','Kenangan','heart'],['hadiah','Amplop & kado','gift']];
 const stLabel = {hadir:['Hadir','s-ok'],tidak:['Tidak hadir','s-no'],belum:['Belum menjawab','s-wait']};
 const PRO = ['import','bulk','groups','harih','remind'];
 const LOCK_OF = {import:'import', bulk:'bulk', groups:'groups', harih:'qr', remind:'remind'};
@@ -2392,10 +2395,10 @@ function renderDashCore(){
       <button class="btn btn-sm" style="background:#fff;color:var(--ink);margin-left:auto" data-act="${isLocked('bulk')?'upgrade':'bulk-send'}">${ico(isLocked('bulk')?'lock':'wa')}Kirim ke ${sel.size} tamu</button><button class="btn btn-sm" style="color:#fff;border-color:#ffffff55" data-act="${isLocked('bulk')?'upgrade':'cards-print'}">${ico(isLocked('bulk')?'lock':'qr')}Kartu cetak</button><button class="btn btn-sm" style="color:#fff;border-color:#ffffff55" data-act="bulk-clear">Batal</button></div>`:''}
     <div class="tbl-wrap"><table><thead><tr><th style="width:40px"><input type="checkbox" data-act="sel-all" aria-label="Pilih semua" ${all.length&&all.every(g=>sel.has(g.id))?'checked':''}></th><th>Nama</th><th>Grup</th><th>Sesi</th><th>Status</th><th class="num">Orang</th><th>Dikirim</th><th style="text-align:right">Aksi</th></tr></thead><tbody>
       ${list.map(g=>`<tr><td><input type="checkbox" data-sel="${g.id}" ${sel.has(g.id)?'checked':''} aria-label="Pilih ${esc(g.name)}"></td><td><div class="nm">${esc(g.name)}</div><div class="sub num">${esc(g.phone||'—')} · ${esc(g.code)}</div></td><td>${esc(g.group)}</td><td>${sesChips(g)}</td><td><span class="status ${stLabel[g.status][1]}">${stLabel[g.status][0]}</span>${g.checkin?' <span class="status s-mute">Sudah datang</span>':''}</td><td class="num">${g.pax||'—'}</td><td>${g.sent?'<span class="status s-mute">Terkirim</span>':'<span class="muted" style="font-size:13px">Belum</span>'}</td>
-      <td class="acts"><a class="btn btn-soft btn-sm" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}">${ico('wa')}${g.sent?'Kirim ulang':'Kirim WA'}</a> <button class="btn btn-ghost btn-sm" data-act="guest-menu" data-id="${g.id}" aria-label="Opsi ${esc(g.name)}">Opsi</button></td></tr>`).join('') || `<tr><td colspan="8"><div class="empty" style="border:0">Tidak ada tamu yang cocok. Coba ubah kata pencarian atau filternya.</div></td></tr>`}
+      <td class="acts">${g.sent?`<a class="btn btn-ghost btn-sm g-resend" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}" title="Kirim ulang lewat WhatsApp" aria-label="Kirim ulang WhatsApp ke ${esc(g.name)}">${ico('wa')}</a>`:`<a class="btn btn-soft btn-sm" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}">${ico('wa')}Kirim WA</a>`} <button class="btn btn-ghost btn-sm" data-act="guest-menu" data-id="${g.id}" aria-label="Opsi ${esc(g.name)}">Opsi</button></td></tr>`).join('') || `<tr><td colspan="8"><div class="empty" style="border:0">Tidak ada tamu yang cocok. Coba ubah kata pencarian atau filternya.</div></td></tr>`}
     </tbody></table></div>
     <div class="gcards">${list.map(g=>`<div class="gcard"><label class="gsel"><input type="checkbox" data-sel="${g.id}" ${sel.has(g.id)?'checked':''} aria-label="Pilih ${esc(g.name)}"></label><div><div style="font-weight:700">${esc(g.name)}</div><div class="muted" style="font-size:13px">${esc(g.group)} · ${esc(sessionNames(g))}${g.pax?` · ${g.pax} orang`:''}</div></div><span class="status ${stLabel[g.status][1]}">${stLabel[g.status][0].replace(' menjawab','')}</span>
-      <div class="acts"><a class="btn btn-soft btn-sm" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}">${ico('wa')}${g.sent?'Kirim ulang':'Kirim WA'}</a><button class="btn btn-ghost btn-sm" data-act="guest-menu" data-id="${g.id}">Opsi</button></div></div>`).join('') || (G.length ? '<div class="empty">Tidak ada tamu yang cocok dengan pencarian atau filter ini.</div>' : `<div class="empty">${karaImg('lambai','kara-sm')}<b style="display:block;margin:8px 0 4px">Belum ada tamu</b>Tambahkan satu per satu, atau impor dari Excel kalau daftarnya sudah ada.<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="add-guest">${ico('plus')}Tambah tamu</button></div></div>`)}</div>
+      <div class="acts">${g.sent?`<a class="btn btn-ghost btn-sm g-resend" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}" title="Kirim ulang lewat WhatsApp" aria-label="Kirim ulang WhatsApp ke ${esc(g.name)}">${ico('wa')}</a>`:`<a class="btn btn-soft btn-sm" href="${waUrl(g)}" target="_blank" rel="noopener" data-sent="${g.id}">${ico('wa')}Kirim WA</a>`}<button class="btn btn-ghost btn-sm" data-act="guest-menu" data-id="${g.id}">Opsi</button></div></div>`).join('') || (G.length ? '<div class="empty">Tidak ada tamu yang cocok dengan pencarian atau filter ini.</div>' : `<div class="empty">${karaImg('lambai','kara-sm')}<b style="display:block;margin:8px 0 4px">Belum ada tamu</b>Tambahkan satu per satu, atau impor dari Excel kalau daftarnya sudah ada.<div style="margin-top:12px"><button class="btn btn-primary btn-sm" data-act="add-guest">${ico('plus')}Tambah tamu</button></div></div>`)}</div>
     ${more?`<div class="g-more"><button type="button" class="btn btn-ghost" data-act="g-more">Tampilkan ${Math.min(more,GPAGE)} tamu lagi</button></div>`:''}
     <p class="muted" style="font-size:13px;margin-top:12px">Menampilkan ${list.length} dari ${total} tamu. <button class="linkbtn" data-act="import-help">Lihat format file Excel</button></p>`;
   }
@@ -2429,7 +2432,7 @@ function renderDashCore(){
     const sum = GIFTS.reduce((a,g)=>a+g.amt,0);
     body = `<div class="tiles t2">${dTile('Tamu menitipkan nama',GIFTS.length,'kirim hadiah lewat undangan','users','amber',1)}${dTile('Total dilaporkan tamu',rupiah(sum),'cek lagi di mutasi rekening','wallet','green')}</div>
     <p class="muted" style="margin:16px 0">Uang langsung masuk ke rekening ${esc(S.gift.bank)} ${esc(S.gift.holder)}. Tamu tidak diminta konfirmasi. Daftar ini hanya berisi tamu yang menitipkan nama secara sukarela, jadi tetap cek mutasi rekening kalian.</p>
-    ${GIFTS.length?'':`<section class="panel-c">${dEmpty('gift','Belum ada titipan nama.','Saat tamu mengirim hadiah dan menitipkan namanya, catatannya muncul di sini.')}</section>`}<div class="tbl-wrap tbl-stack" style="display:block${GIFTS.length?'':';display:none'}"><table><thead><tr><th>Dari</th><th>Ke</th><th class="num">Jumlah</th><th>Waktu</th></tr></thead><tbody>${GIFTS.map(g=>`<tr><td class="nm" data-l="Dari">${esc(g.n)}</td><td data-l="Ke">${esc(g.bank)}</td><td class="num" data-l="Jumlah">${g.amt?rupiah(g.amt):'—'}</td><td class="muted" data-l="Waktu">${esc(g.t)}</td></tr>`).join('')}</tbody></table></div>` + kadoAdminHTML();
+    ${GIFTS.length?'':`<section class="panel-c">${dEmpty('gift','Belum ada titipan nama.','Saat tamu mengirim hadiah dan menitipkan namanya, catatannya muncul di sini.')}</section>`}<div class="tbl-wrap tbl-stack" style="display:block${GIFTS.length?'':';display:none'}"><table><thead><tr><th>Dari</th><th>Ke</th><th class="num">Jumlah</th><th>Waktu</th></tr></thead><tbody>${GIFTS.map(g=>`<tr><td class="nm" data-l="Dari">${esc(g.n)}</td><td data-l="Ke">${esc(g.bank)}</td><td class="num${g.amt?'':' td-empty'}" data-l="Jumlah">${g.amt?rupiah(g.amt):'—'}</td><td class="muted" data-l="Waktu">${esc(g.t)}</td></tr>`).join('')}</tbody></table></div>` + kadoAdminHTML();
   }
   // Tata letak seperti panel admin: menu samping + isi
   const cnt = k => k==='tamu'?`<span class="cnt num">${total}</span>`:k==='ucapan'?`<span class="cnt num">${W.length}</span>`:k==='harih'&&arrived.length?`<span class="cnt num">${arrived.length}</span>`:k==='keluarga'&&(G_ALL||G).some(isPending)?`<span class="cnt num warn">${(G_ALL||G).filter(isPending).length}</span>`:'';
@@ -2644,7 +2647,7 @@ document.addEventListener('click', e=>{
     openModal(`<span class="eyebrow">${a==='remind'?'Pengingat':'Kirim undangan'}</span><h2 class="display" style="font-size:30px;margin:8px 0">Kirim ke ${targets.length} tamu</h2><p class="muted">Setiap tamu menerima link dengan namanya sendiri. Contoh pesan untuk ${esc(ex?.name||'tamu')}:</p>
       <div class="wa-bubble" style="margin:16px 0 8px">${esc(ex?waMsg(ex, a==='remind'?'remind':'invite'):'')}</div><p style="margin:0 0 14px"><button class="linkbtn" data-act="wa-tpl" data-kind="${a==='remind'?'remind':'invite'}">Ubah isi pesan</button></p>
       <div class="form-foot"><button class="btn btn-ghost" data-act="close">Batal</button><button class="btn btn-primary" data-act="bulk-go" data-n="${targets.length}" data-mode="${a}">${ico('wa')}Mulai kirim</button></div>
-      <p class="muted" style="font-size:12.5px">WhatsApp terbuka untuk tiap tamu secara berurutan dengan pesan yang sudah terisi. Kalian tinggal ketuk Kirim di WhatsApp, lalu kembali ke sini untuk tamu berikutnya.</p>`);
+      <p class="muted" style="font-size:13px">WhatsApp terbuka untuk tiap tamu secara berurutan dengan pesan yang sudah terisi. Kalian tinggal ketuk Kirim di WhatsApp, lalu kembali ke sini untuk tamu berikutnya.</p>`);
   }
   if(a==='bulk-go'){ const ids = el.dataset.mode==='remind' ? G.filter(g=>g.status==='belum').map(g=>g.id) : [...sel]; WQ={ids, i:0, mode:el.dataset.mode==='remind'?'remind':'invite', done:0}; sel.clear(); wqRender(); }
   if(a==='wq-open'){ const g=G.find(x=>x.id===WQ.ids[WQ.i]); if(g){ g.sent=true; WQ.done++; saveG(); } WQ.i++; setTimeout(wqRender, 400); return; }
@@ -2706,7 +2709,7 @@ function openAuth(next, mode){
       <button class="btn btn-primary btn-block">Kirim kode masuk</button>
     </form>
 
-    <p class="muted" style="font-size:12.5px;margin-top:14px">Kalau lewat email, kami kirim kode 6 angka. Dengan melanjutkan, kalian setuju dengan <a href="/syarat" target="_blank" rel="noopener">Syarat</a> &amp; <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a> Sakara.</p></div>`);
+    <p class="muted" style="font-size:13px;margin-top:14px">Kalau lewat email, kami kirim kode 6 angka. Dengan melanjutkan, kalian setuju dengan <a href="/syarat" target="_blank" rel="noopener">Syarat</a> &amp; <a href="/privasi" target="_blank" rel="noopener">Kebijakan Privasi</a> Sakara.</p></div>`);
   setTimeout(()=>{ const m=$('#au-mail'); if(m && !(CLOUD.on && CLOUD.cfg.googleLogin) && matchMedia('(hover:hover)').matches){ m.focus(); m.select(); } },60);
   $('#authForm').addEventListener('submit',async ev=>{ ev.preventDefault(); const m=$('#au-mail'); const v=m.value.trim().toLowerCase(); const er=m.parentElement.querySelector('.err');
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ m.setAttribute('aria-invalid','true'); er.textContent='Masukkan email yang valid, misal sarah@gmail.com'; er.hidden=false; m.focus(); return; }
@@ -2802,7 +2805,7 @@ function renderCheckout(){
       ${CO.method==='va'?`<div class="seg" style="margin-top:12px" role="group" aria-label="Bank">${['BCA','Mandiri','BNI','BRI'].map(b=>`<button type="button" data-bank="${b}" aria-pressed="${CO.bank===b}">${b}</button>`).join('')}</div>`:''}
       ${CO.method==='ewallet'?`<div class="seg" style="margin-top:12px" role="group" aria-label="E-wallet">${['GoPay','ShopeePay'].map(b=>`<button type="button" data-wallet="${b}" aria-pressed="${CO.wallet===b}">${b}</button>`).join('')}</div>`:''}
       <div class="form-foot co-foot"><span class="muted" style="font-size:13px">Bukti bayar dikirim ke ${esc(S.user.email)}</span><button class="btn btn-primary">Bayar ${rupiah(T.total)}</button></div>
-      ${CLOUD.on?`<p class="muted" style="font-size:12.5px">Pembayaran diproses aman oleh Midtrans${CLOUD.cfg.midtransProduction?'':' (mode uji coba / sandbox)'}.</p>`:'<p class="muted" style="font-size:12.5px">Prototype: tidak ada pembayaran sungguhan yang diproses.</p>'}
+      ${CLOUD.on?`<p class="muted" style="font-size:13px">Pembayaran diproses aman oleh Midtrans${CLOUD.cfg.midtransProduction?'':' (mode uji coba / sandbox)'}.</p>`:'<p class="muted" style="font-size:13px">Prototype: tidak ada pembayaran sungguhan yang diproses.</p>'}
       ${CLOUD.pendingOrder?`<div class="warn-box" style="margin-top:12px">${ico('receipt')}<span>Ada pembayaran yang belum selesai (${esc(CLOUD.pendingOrder)}). <button type="button" class="linkbtn" data-act="co-resume">Lanjutkan pembayaran</button> · <button type="button" class="linkbtn" data-act="co-check">Cek status</button></span></div>`:''}
     </form>${summary}</div>`;
     $('#coForm').addEventListener('submit',ev=>{ ev.preventDefault(); if(coMode()!=='upgrade' && sampleLeft().length){ toast(sampleLeft().map(x=>x[0]).join(', ')+' masih contoh. Ganti dulu sebelum dipublikasikan, ya.'); return; } if(CLOUD.on){ cloudPay(ev.target.querySelector('.form-foot .btn-primary')); return; } if(!PROTO){ toast(OFFLINE_MSG); return; } CO.stage='pending'; CO.end=Date.now()+15*60*1000; renderCheckout(); window.scrollTo(0,0); });
@@ -2817,7 +2820,7 @@ function renderCheckout(){
       ${CO.method==='va'?`<h2 class="co-h">Virtual Account ${esc(CO.bank)}</h2><p class="muted">Transfer tepat ${rupiah(T.total)} ke nomor berikut.</p><div class="va"><span class="num">${va.replace(/(\d{4})(?=\d)/g,'$1 ')}</span><button class="btn btn-soft btn-sm" data-act="copy" data-v="${va}">${ico('copy')}Salin</button></div><ol class="howto"><li>Buka aplikasi ${esc(CO.bank)} atau ATM, pilih Transfer › Virtual Account.</li><li>Masukkan nomor di atas, periksa nama <b>Sakara · ${esc(S.user.name)}</b>.</li><li>Konfirmasi. Status berubah otomatis dalam 1 menit.</li></ol><p class="muted" style="font-size:13px">Sisa waktu <b class="num" id="coTimer">15:00</b></p>`:''}
       ${CO.method==='ewallet'?`<h2 class="co-h">Bayar dengan ${esc(CO.wallet)}</h2><p class="muted">Kami kirim notifikasi pembayaran ke aplikasi ${esc(CO.wallet)}. Buka aplikasinya dan setujui ${rupiah(T.total)}.</p><div class="va"><span>Menunggu persetujuan di ${esc(CO.wallet)}…</span></div><p class="muted" style="font-size:13px">Sisa waktu <b class="num" id="coTimer">15:00</b></p>`:''}
       <div class="form-foot"><button class="btn btn-ghost" data-act="co-back">Ganti metode</button><button class="btn btn-primary" data-act="co-paid">Saya sudah bayar</button></div>
-      <p class="muted" style="font-size:12.5px">Prototype: tekan "Saya sudah bayar" untuk mensimulasikan pembayaran berhasil.</p>
+      <p class="muted" style="font-size:13px">Prototype: tekan "Saya sudah bayar" untuk mensimulasikan pembayaran berhasil.</p>
     </div>${summary}</div>`;
     const tick=()=>{ const s=Math.max(0,Math.round((CO.end-Date.now())/1000)); const el=$('#coTimer'); if(el) el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; if(!s){ clearInterval(CO.timer); CO.stage='form'; toast('Waktu pembayaran habis. Tidak apa-apa, silakan buat ulang.'); renderCheckout(); } };
     tick(); CO.timer=setInterval(tick,1000);
@@ -2918,7 +2921,7 @@ function renderCheckin(){
   const help = ciHelpSeen ? '' : `<div class="ci2-help"><b>Cara pakai</b><ol><li><span>1</span><p>Tamu datang, minta tunjukkan <b>QR di undangan</b> mereka.</p></li><li><span>2</span><p>Ketuk <b>Scan QR</b>. Tidak punya QR? <b>Cari namanya</b>.</p></li><li><span>3</span><p>Cek jumlah orang dan kado, lalu ketuk <b>Check-in</b>.</p></li></ol><button class="btn btn-soft btn-sm" data-act="ci-help-ok">Mengerti</button></div>`;
   root.innerHTML = `
     <header class="ci2-top"><div class="ci2-top-in">
-      <div class="ci2-brand"><b>Buku tamu</b><span>${pairKeys().map(w=>esc(S[w].nick)).join(' &amp; ')}</span></div>
+      <div class="ci2-brand"><h1 class="sr-only">Buku tamu</h1><b aria-hidden="true">Buku tamu</b><span>${pairKeys().map(w=>esc(S[w].nick)).join(' &amp; ')}</span></div>
       <label class="ci2-ses"><span>Sesi</span><select id="ciSes" aria-label="Sesi acara">${S.events.map((e,i)=>`<option value="${i}" ${i===ciSession?'selected':''}>${esc(e.type||'Acara '+(i+1))}${e.start?' · '+esc(e.start):''}</option>`).join('')}</select></label>
       <button class="ci2-ib" data-act="ci-menu" aria-label="Pengaturan">${ico('menu')}</button>
     </div>
@@ -2957,12 +2960,12 @@ function ciOpen(id){
   const render = () => {
     $('#ciPax').textContent = pax; $('#ciGo').innerHTML = `${ico('check')}Check-in ${pax} orang${gift?` · kado ${giftNo((S.giftNo||0)+1)}`:''}`;
     $$('[data-gift]').forEach(b=>b.setAttribute('aria-pressed', String((b.dataset.gift==='1')===gift)));
-    $('#ciPaxNote').textContent = g.status==='hadir' && pax!==g.pax ? `Berbeda dari RSVP (${g.pax} orang)` : '';
+    $('#ciPaxNote').textContent = g.status==='hadir' && pax!==g.pax ? `Berbeda dari konfirmasi (${g.pax} orang)` : '';
   };
   openModal(`<div class="ci2-sheet">
     <span class="eyebrow">${esc(g.group||'Tamu')} · ${esc(g.code||'')}</span>
     <h2 class="ci2-name">${esc(g.name)}</h2>
-    <div class="ci2-chips">${g.status==='hadir'?`<span class="status s-ok">RSVP hadir · ${g.pax} orang</span>`:g.status==='tidak'?`<span class="status s-no">RSVP tidak hadir</span>`:`<span class="status s-wait">Belum RSVP</span>`}${g.arrive?`<span class="status s-mute">Rencana ${esc(g.arrive)}</span>`:''}</div>
+    <div class="ci2-chips">${g.status==='hadir'?`<span class="status s-ok">Konfirmasi hadir · ${g.pax} orang</span>`:g.status==='tidak'?`<span class="status s-no">Konfirmasi tidak hadir</span>`:`<span class="status s-wait">Belum RSVP</span>`}${g.arrive?`<span class="status s-mute">Rencana ${esc(g.arrive)}</span>`:''}</div>
     ${inS?'':`<div class="ci2-state warn">${ico('cal')}<div><b>Diundang ke ${esc(sessionNames(g))}</b><span>Bukan ${esc(S.events[ciSession]?.type||'')}. Tetap bisa check-in kalau memang diizinkan.</span></div></div>`}
     <div class="ci2-field"><span>Jumlah yang datang</span><div class="ci2-step"><button type="button" data-cp="-1" aria-label="Kurangi">−</button><output id="ciPax" class="num">${pax}</output><button type="button" data-cp="1" aria-label="Tambah">+</button></div><small id="ciPaxNote" class="ci2-diff"></small></div>
     <div class="ci2-field"><span>Membawa kado atau amplop?</span><div class="ci2-seg"><button type="button" data-gift="0" aria-pressed="true">Tidak</button><button type="button" data-gift="1" aria-pressed="false">Ya, beri nomor</button></div></div>
@@ -3490,7 +3493,7 @@ function kadoAdminHTML(){
   const all=PL.filter(p=>items.some(i=>i.id===p.item)), tot=all.filter(p=>!p.hidden).reduce((s,p)=>s+p.amount,0);
   return `<div class="kd-adm"><div class="fam-intro" style="margin-bottom:14px"><div><h3 style="font-family:var(--display);font-size:26px">Kado patungan</h3><p class="muted" style="margin-top:4px">${rupiah(tot)} dilaporkan dari ${all.length} patungan. Cocokkan dengan mutasi rekening ${esc(S.gift.bank)}.</p></div><button class="btn btn-ghost btn-sm" data-act="kd-manage">${ico('edit')}Atur daftar kado</button></div>
     <div class="kd-grid">${items.map(it=>{ const p=wlProg(it.id), pct=Math.min(100,Math.round(p.sum/Math.max(1,it.price)*100)); return `<div class="panel-c kd-a"><div class="kd-a-h"><b>${esc(it.name||'Tanpa nama')}</b><span class="status ${pct>=100?'s-ok':'s-mute'}">${pct>=100?'Terpenuhi':pct+'%'}</span></div><div class="fam-meter"><span style="width:${pct}%"></span></div><div class="muted kd-a-m"><span class="num">${rpShort(p.sum)} / ${rpShort(it.price)}</span><span>${p.n} orang</span></div></div>`; }).join('')}</div>
-    ${all.length?`<div class="tbl-wrap" style="display:block;margin-top:16px"><table><thead><tr><th>Dari</th><th>Untuk</th><th class="num">Jumlah</th><th>Pesan</th><th>Waktu</th><th></th></tr></thead><tbody>${all.map(p=>`<tr class="${p.hidden?'pl-hid':''}"><td class="nm">${esc(p.name)}</td><td>${esc((items.find(i=>i.id===p.item)||{}).name||'')}</td><td class="num">${rupiah(p.amount)}</td><td class="muted">${esc(p.msg||'—')}</td><td class="muted">${esc(fmtDT(p.t))}</td><td><button class="btn btn-ghost btn-sm" data-act="pl-hide" data-id="${esc(p.id)}" title="${p.hidden?'Hitung lagi':'Tidak masuk hitungan (mis. tidak ada transfernya)'}">${p.hidden?'Hitung lagi':'Abaikan'}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin-top:14px;text-align:center">${karaImg('tidur','kara-sm')}Belum ada patungan. Bagian ini tampil di undangan setelah Tanda kasih.</p>`}</div>`;
+    ${all.length?`<div class="tbl-wrap tbl-stack" style="display:block;margin-top:16px"><table><thead><tr><th>Dari</th><th>Untuk</th><th class="num">Jumlah</th><th>Pesan</th><th>Waktu</th><th></th></tr></thead><tbody>${all.map(p=>`<tr class="${p.hidden?'pl-hid':''}"><td class="nm" data-l="Dari">${esc(p.name)}</td><td data-l="Untuk">${esc((items.find(i=>i.id===p.item)||{}).name||'')}</td><td class="num" data-l="Jumlah">${rupiah(p.amount)}</td><td class="muted${p.msg?'':' td-empty'}" data-l="Pesan">${esc(p.msg||'—')}</td><td class="muted" data-l="Waktu">${esc(fmtDT(p.t))}</td><td class="td-act"><button class="btn btn-ghost btn-sm" data-act="pl-hide" data-id="${esc(p.id)}" title="${p.hidden?'Hitung lagi':'Tidak masuk hitungan (mis. tidak ada transfernya)'}">${p.hidden?'Hitung lagi':'Abaikan'}</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin-top:14px;text-align:center">${karaImg('tidur','kara-sm')}Belum ada patungan. Bagian ini tampil di undangan setelah Tanda kasih.</p>`}</div>`;
 }
 
 /* ---------- Album dari tamu ---------- */
@@ -4053,7 +4056,7 @@ function demoPill(){
   p.innerHTML=`<span class="dp-dot" aria-hidden="true"></span><span><b>Mode demo</b><span class="dp-x"> · data contoh, tidak disimpan</span></span><a href="#dashboard" class="dp-btn dp-back">Dashboard</a><button type="button" class="dp-btn" data-act="demo-exit">Keluar</button>`;
 }
 function demoBanner(){
-  return `<div class="demo-ban" role="note"><div class="db-ic" aria-hidden="true">${ico('eye')}</div><div class="db-t"><b>Kalian sedang melihat demo</b><span>Ini dashboard contoh punya Sarah &amp; Raka. Klik apa saja dengan bebas. Tidak ada yang tersimpan dan tidak ada pesan yang benar-benar terkirim.</span></div><div class="db-a"><button type="button" class="btn btn-primary btn-sm" data-act="demo-start">Buat undanganku</button><button type="button" class="btn btn-ghost btn-sm" data-act="demo-exit">Keluar dari demo</button></div></div>`;
+  return `<div class="demo-ban" role="note"><div class="db-ic" aria-hidden="true">${ico('eye')}</div><div class="db-t"><b>Kalian sedang melihat demo</b><span>Ini dashboard contoh punya Sarah &amp; Raka. Klik apa saja dengan bebas. Tidak ada yang tersimpan dan tidak ada pesan yang benar-benar terkirim.</span></div><div class="db-a"><button type="button" class="btn btn-primary btn-sm" data-act="demo-start">Coba gratis</button><button type="button" class="btn btn-ghost btn-sm" data-act="demo-exit">Keluar dari demo</button></div></div>`;
 }
 function prepBanner(){
   const n=G.length;
