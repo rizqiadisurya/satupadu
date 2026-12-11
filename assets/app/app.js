@@ -1772,7 +1772,7 @@ function musicPickerHTML(){
   let body = '';
   if(tab==='lib'){
     body = `<div class="m-list" role="radiogroup" aria-label="Musik pilihan Sakara">${MUSIC_LIB.map(t=>{ const sel = src.type==='lib' && src.id===t.id;
-      return `<div class="m-item ${sel?'sel':''}" data-mpick="${t.id}" role="radio" aria-checked="${sel}" tabindex="0">${playBtn('lib:'+t.id, t.name)}<div class="m-meta"><b>${t.name}</b><span>${t.mood} · ${t.dur}</span></div><span class="m-radio" aria-hidden="true"></span></div>`; }).join('')}</div>
+      return `<div class="m-item ${sel?'sel':''}" data-mpick="${t.id}">${playBtn('lib:'+t.id, t.name)}<div class="m-meta" role="radio" aria-checked="${sel}" tabindex="0"><b>${t.name}</b><span>${t.mood} · ${t.dur}</span></div><span class="m-radio" aria-hidden="true"></span></div>`; }).join('')}</div>
       <p class="m-note">Instrumen asli racikan Sakara. Bebas dipakai, aman dari klaim hak cipta.</p>`;
   } else if(tab==='upload'){
     const has = src.type==='upload' && src.url;
@@ -1839,7 +1839,7 @@ $('#stepForm').addEventListener('click', e=>{
   if(e.target.closest('[data-act=m-link-check]')){ e.preventDefault(); checkMusicLink(); }
 });
 $('#stepForm').addEventListener('keydown', e=>{
-  if(e.target.matches && e.target.matches('.m-item[data-mpick]') && (e.key===' '||e.key==='Enter')){ e.preventDefault(); e.target.click(); }
+  if(e.target.matches && e.target.matches('.m-item[data-mpick] [role=radio]') && (e.key===' '||e.key==='Enter')){ e.preventDefault(); e.target.click(); }
   if(e.target.id==='m-link' && e.key==='Enter'){ e.preventDefault(); checkMusicLink(); }
 });
 $('#stepForm').addEventListener('change', e=>{
@@ -4776,3 +4776,7 @@ document.addEventListener('focusout', ()=>{ setTimeout(()=>{ const a=document.ac
 
 /* elemen role=button bisa dibuka dengan Enter atau Spasi */
 document.addEventListener('keydown', e=>{ if((e.key==='Enter'||e.key===' ') && e.target.matches && e.target.matches('[role="button"][data-act]:not(button):not(a)')){ e.preventDefault(); e.target.click(); } });
+
+/* Tombol Pratinjau melayang di HP disembunyikan saat tombol aksi bawah (Kembali/Lanjut/Publikasikan) terlihat, supaya tidak menutupinya */
+(function fabAway(){ let raf=0; const chk=()=>{ raf=0; const fab=document.getElementById('previewFab'); if(!fab) return; const f=[...document.querySelectorAll('.form-foot')].find(x=>x.offsetParent); const r=f&&f.getBoundingClientRect(); fab.classList.toggle('is-away', !!(r && r.top < innerHeight-8 && r.bottom > 0)); };
+  addEventListener('scroll',()=>{ if(!raf) raf=requestAnimationFrame(chk); },{passive:true}); addEventListener('resize',chk); addEventListener('hashchange',()=>setTimeout(chk,300)); document.addEventListener('click',()=>setTimeout(chk,300)); setTimeout(chk,800); })();
