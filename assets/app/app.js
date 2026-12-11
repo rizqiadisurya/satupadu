@@ -78,7 +78,7 @@ const GO_SP = c => `<svg viewBox="0 0 24 24"><path d="M12 1c.7 6.6 3.4 9.3 10 10
 const goSt = (x,y,sz,dl) => `<i class="go-sp" style="left:${x}%;top:${y}%;width:${sz}px;--dl:${dl}s">${GO_SP('#A3261E')}</i>`;
 function goCal(d){ if(!d) return ''; const base=new Date(d+'T00:00:00'); const cell=o=>{ const x=new Date(base); x.setDate(x.getDate()+o); return {wd:new Intl.DateTimeFormat('id-ID',{weekday:'long'}).format(x), dd:x.getDate()}; };
   return `<div class="go-cal" aria-hidden="true">${[-1,0,1].map(o=>{ const c=cell(o); return `<div class="${o?'':'on'}"><span>${esc(c.wd)}</span><b>${c.dd}${o?'':`<svg viewBox="0 0 100 80"><path d="M52 6C22 4 6 22 8 42c2 22 26 34 48 32 24-2 38-18 36-38C90 16 70 4 44 9" fill="none" stroke="#A3261E" stroke-width="3.2" stroke-linecap="round"/></svg>`}</b>${o?'':'<em>Hari H!!</em>'}</div>`; }).join('')}</div>`; }
-function goStrip(t){ const g=(S.gallery||[]).filter(Boolean); const ph=g.length?g:[coverPhoto(t)]; return `<div class="go-strip" aria-hidden="true">${[0,1,2].map(i=>`<span style="background-image:url('${ph[i%ph.length]}')"></span>`).join('')}</div>`; }
+function goStrip(t){ const g=(S.gallery||[]).filter(Boolean); const ph=g.length?g:DEF_GAL; return `<div class="go-strip" aria-hidden="true">${[0,1,2].map(i=>`<span style="background-image:url('${ph[i%ph.length]}')"></span>`).join('')}</div>`; }
 const dpVars = t => { const d=t.dp, A='/assets/draperi/'; return `--fab:${t.fabric};--dp-v:url(${A}velvet-${d.k}.webp);--dp-f:url(${A}bunga-${d.k}.webp);--dp-stage:url(${t.stage});--dp-seal:${d.seal}%;--dp-cy:${d.cy}%;--dp-ch:${d.ch}%;--dp-ink:${d.ink};--dp-name:${d.name};--dp-tul:${d.tul};`; };
 function themeStyle(t, accent, font){
   const a = accent || t.accent; const tt = {...t, accent:a};
@@ -209,7 +209,7 @@ const THUMB_IMG=new Set(["kawung", "songket", "melati", "taman", "lontar", "ulos
 THEMES.forEach(t=>{ if(THUMB_IMG.has(t.id)){ t.thumbNoTxt=true; t.thumbImg=`/assets/thumbs/${t.id}.webp`; } });
 TAGS.includes('Foto') || TAGS.push('Foto');
 LAYOUT_THEMES.filter(t=>t.photo).forEach(t=>t.tags.push('Foto'));
-function coverPhoto(t){ return S.coverPhoto || (S.gallery&&S.gallery[0]) || S.bride.photo || svgData(sceneSVG(t.scene||LAYOUT_THEMES[2].scene)); }
+function coverPhoto(t){ return S.coverPhoto || (S.gallery&&S.gallery[0]) || S.bride.photo || DEF_GAL[3] || svgData(sceneSVG(t.scene||LAYOUT_THEMES[2].scene)); }
 function coverHTML(t, d){
   const a = d.accent; const L = t.layout;
   const open = d.gate ? `<button class="open cv-in" style="--i:6" data-act="open-inv">${ico('mail')}<span>Buka undangan</span></button>` : '';
@@ -467,6 +467,9 @@ const giftAccts = () => { const g=S.gift||{}; return [{bank:g.bank,acct:g.acct,h
 const DEF_PH = {groom:'/assets/mempelai/pria.webp', hijab:'/assets/mempelai/wanita-hijab.webp', bride:'/assets/mempelai/wanita.webp'};
 const defPhoto = w => w==='groom' ? DEF_PH.groom : ((S.opening||'islam')==='islam' ? DEF_PH.hijab : DEF_PH.bride);
 const photoOf = w => (S[w]&&S[w].photo) || defPhoto(w);
+/* Galeri bawaan (ilustrasi) saat pasangan belum mengunggah foto galeri */
+const DEF_GAL = [1,2,3,4,5,6].map(i=>`/assets/mempelai/galeri-${i}.webp`);
+const galList = () => { const g=(S.gallery||[]).filter(Boolean); return g.length ? g : DEF_GAL.slice(0,5); }; /* 1 besar + 4 kotak, rapi tanpa sisa */
 const fontPair = () => FONT_PAIRS[S.fontPair] || null;
 const fpLoaded = new Set();
 function loadFontPair(k){ const fp=FONT_PAIRS[k]; if(!fp || fpLoaded.has(k)) return; fpLoaded.add(k); const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fp.gf+'&display=swap'; document.head.appendChild(l); }
@@ -614,7 +617,9 @@ function cxData(id){
   /* foto: unggahan pasangan menggantikan contoh; foto Sakara (galeri, sampul, mempelai) dipakai bila foto khusus belum diisi */
   const ph={...D.photos}, gal=(S.gallery||[]).filter(Boolean);
   Object.keys(ph).forEach((k,i)=>{ const m=k.match(/^(g|strip|row|story)(\d)$/); if(m && gal.length){ const n=+m[2]-1; if(m[1]==='g' && gal[n]) ph[k]=gal[n]; } });
-  if(S.bride.photo) ph.bride=S.bride.photo; if(S.groom.photo) ph.groom=S.groom.photo;
+  /* foto contoh pasangan model diganti ilustrasi bawaan Sakara, sampai pasangan mengunggah fotonya sendiri */
+  { let i=0; Object.keys(ph).forEach(k=>{ if(k==='bride'||k==='groom') return; const m=k.match(/^g(\d)$/); if(m && gal.length && gal[+m[1]-1]) return; ph[k]= m ? DEF_GAL[(+m[1]-1)%DEF_GAL.length] : DEF_GAL[(i++ +3)%DEF_GAL.length]; }); }
+  ph.bride=photoOf('bride'); ph.groom=photoOf('groom');
   Object.assign(ph, X.photos||{}); d.photos=ph;
   const sec={...D.sections, ...(X.sections||{})}; sec.rsvp = S.wishesOn!==false; sec.gift = S.gift?S.gift.on!==false:true; sec.story = !!(S.story&&S.story.on&&(S.story.items||[]).length); d.sections=sec;
   { const P0=cxPh0(t); d._sample = Object.keys(P0).filter(k=>ph[k]===P0[k]); } d._editor = !CLOUD.guestMode;
@@ -953,7 +958,7 @@ function invHTML0(opts={}){
         </div>`).join('')}
       ${(()=>{ const me=mainEvent(gobj); return me ? `<div class="crowd" data-crowd data-ev="${me.i}" hidden></div>` : ''; })()}
     </section>`;
-  if(S.galleryOn && S.gallery.length) sec.galeri = `<section id="${id}-galeri"><h3>Galeri</h3><p class="lead">Potongan cerita kami menuju hari ini.</p><div class="gal">${S.gallery.map((g,k)=>`<button type="button" data-act="zoom" data-k="${k}" style="background-image:url(${g})" aria-label="Perbesar foto ${k+1}"></button>`).join('')}</div></section>`;
+  if(S.galleryOn) sec.galeri = `<section id="${id}-galeri"><h3>Galeri</h3><p class="lead">Potongan cerita kami menuju hari ini.</p><div class="gal">${galList().map((g,k)=>`<button type="button" data-act="zoom" data-k="${k}" style="background-image:url(${g})" aria-label="Perbesar foto ${k+1}"></button>`).join('')}</div></section>`;
   const answered = gobj && gobj.status!=='belum';
   sec.rsvp = `<section id="${id}-rsvp">
       <h3>Konfirmasi kehadiran</h3>
@@ -1540,7 +1545,7 @@ function renderStepCore(onlyHTML, iOverride){
         ${(S.gift.more||[]).length<4?`<button type="button" class="btn btn-soft btn-sm" data-giftadd style="grid-column:1/-1;justify-self:start">${ico('plus')}Tambah rekening atau e-wallet</button>`:''}
       </div>
       <div class="toggle-row"><div><b>Ucapan &amp; doa</b><div class="muted" style="font-size:14px">Doa dan ucapan tamu tampil di undangan. Ada yang kurang pas? Sembunyikan saja dari dashboard.</div></div><label class="switch"><input type="checkbox" data-bind="wishesOn" ${S.wishesOn?'checked':''} aria-label="Ucapan dan doa"><span></span></label></div>
-      <div class="toggle-row" style="flex-wrap:wrap"><div><b>Galeri foto</b><div class="muted" style="font-size:14px">Pilih sampai 8 foto favorit. Foto pertama akan tampil paling besar.</div></div><label class="switch"><input type="checkbox" data-bind="galleryOn" ${S.galleryOn?'checked':''} aria-label="Galeri foto"><span></span></label>
+      <div class="toggle-row" style="flex-wrap:wrap"><div><b>Galeri foto</b><div class="muted" style="font-size:14px">Pilih sampai 8 foto favorit. Foto pertama akan tampil paling besar. Belum ada foto? Ilustrasi contoh Sakara yang tampil.</div></div><label class="switch"><input type="checkbox" data-bind="galleryOn" ${S.galleryOn?'checked':''} aria-label="Galeri foto"><span></span></label>
         ${S.galleryOn?`<div class="gal-edit" style="width:100%">${S.gallery.map((g,k)=>`<div class="g" style="background-image:url(${g})"><button type="button" data-act="rm-gal" data-k="${k}" aria-label="Hapus foto ${k+1}">${ico('x')}</button></div>`).join('')}${S.gallery.length<8?`<label class="add" for="up-gal">${ico('plus')}<span>Tambah foto<br><span style="font-weight:500;color:var(--muted)">${S.gallery.length}/8</span></span></label><input type="file" id="up-gal" data-photo="gallery" accept="image/*" multiple hidden>`:''}</div>`:''}</div>
       <div class="toggle-row" style="flex-wrap:wrap"><div><b>Musik latar</b><div class="muted" style="font-size:14px">Musik mengalun pelan saat tamu membuka undangan. Mau hening? Tamu bisa matikan sekali ketuk.</div></div><label class="switch"><input type="checkbox" data-bind="music" ${S.music?'checked':''} aria-label="Musik latar"><span></span></label>
         ${S.music?musicPickerHTML():''}</div>
@@ -2600,7 +2605,7 @@ document.addEventListener('click', e=>{
   if(a==='tip-go'){ EDIT.panel=el.dataset.panel||'mempelai'; location.hash='#edit'; return; }
   if(a==='tip-thx'){ dTab='kenangan'; knTab='thx'; renderDash(); window.scrollTo({top:0}); return; }
   if(a==='tip-off'){ S.tipsOff=[...new Set([...(S.tipsOff||[]), el.dataset.k])]; save(); renderDash(); toast('Oke, saran ini kami sembunyikan'); return; }
-  if(a==='zoom'){ const src=S.gallery[+el.dataset.k]; const lb=document.createElement('div'); lb.className='lightbox'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','Foto galeri'); lb.innerHTML=`<button class="close" aria-label="Tutup">${ico('x')}</button><img src="${src}" alt="Foto galeri ${+el.dataset.k+1}">`; lb.addEventListener('click',()=>lb.remove()); document.body.appendChild(lb); lb.querySelector('.close').focus(); }
+  if(a==='zoom'){ const src=galList()[+el.dataset.k]; const lb=document.createElement('div'); lb.className='lightbox'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-label','Foto galeri'); lb.innerHTML=`<button class="close" aria-label="Tutup">${ico('x')}</button><img src="${src}" alt="Foto galeri ${+el.dataset.k+1}">`; lb.addEventListener('click',()=>lb.remove()); document.body.appendChild(lb); lb.querySelector('.close').focus(); }
   if(a==='copy') copyText(el.dataset.v);
   if(a==='demo') demoModal(el.dataset.t);
   if(a==='use-theme' && isCx(el.dataset.t)!==isCx(S.theme) && !el.dataset.cxok){ const tid=el.dataset.t; cxSwitch(tid, ()=>{ const b=document.createElement('button'); b.dataset.act='use-theme'; b.dataset.t=tid; b.dataset.sure='1'; b.dataset.cxok='1'; b.hidden=true; document.body.appendChild(b); b.click(); b.remove(); }); return; }
@@ -3812,8 +3817,8 @@ function storySecHTML(id){
   </section>`;
 }
 function premGaleri(id){
-  if(!(S.galleryOn && S.gallery.length)) return '';
-  const g=S.gallery;
+  if(!S.galleryOn) return '';
+  const g=galList();
   return `<section id="${id}-galeri" class="p-galeri"><h3>Galeri</h3>
     <div class="gal pg">${g.map((src,k)=>`<button type="button" data-act="zoom" data-k="${k}" class="${k===0?'feat':''}" style="background-image:url(${src})" aria-label="Perbesar foto ${k+1}"></button>`).join('')}</div></section>`;
 }
