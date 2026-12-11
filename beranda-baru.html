@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sakara — Undangan pernikahan digital (versi baru)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Undangan pernikahan digital Sakara: tema dilukis tangan, konfirmasi hadir, amplop digital, dan buku tamu QR. Coba gratis.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#151114; --ink-2:#4A4045; --muted:#6B6066; --line:#ECE6E8; --bg:#FFFFFF; --soft:#F7F4F5;
+  --berry:#8A2F48; --berry-2:#6E2238; --hl:#F6D6E0;
+  --lime:#E2F0B0; --lav:#E6DDF8; --pink:#F7D9E6; --mint:#D3EEDD; --butter:#FBEDBD; --sky:#DCEBFA;
+  --r:24px; --r-sm:14px; --sh:0 1px 2px rgba(21,17,20,.05),0 10px 30px -14px rgba(21,17,20,.22);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2.5px solid var(--berry);outline-offset:3px;border-radius:8px}
+h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.02;font-weight:800}
+h1{font-size:clamp(42px,6.2vw,76px)}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:20px;letter-spacing:-.02em;line-height:1.15;font-weight:700}
+p{margin:0}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--ink-2);max-width:56ch}
+.mark{background:var(--hl);border-radius:.22em;padding:0 .14em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.mark.l{background:var(--lime)} .mark.v{background:var(--lav)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:14px;font:700 15px/1 inherit;text-decoration:none;border:1.5px solid transparent;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--berry);color:#fff;box-shadow:0 10px 24px -12px rgba(138,47,72,.7)}
+.btn-p:hover{background:var(--berry-2)}
+.btn-g{background:var(--soft);color:var(--ink)}
+.btn-g:hover{background:#EFEAEC}
+.btn-o{border-color:var(--ink);color:var(--ink);background:#fff}
+.btn-sm{min-height:40px;padding:0 16px;font-size:14px;border-radius:12px}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;font:700 12px/1 inherit;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--ink-2)}
+.chip.ok{background:#DDF3E4;color:#1F6B43} .chip.wait{background:#FBEBC8;color:#7A4F0E} .chip.no{background:#F7DADA;color:#8E2E2E}
+/* bar & nav */
+.bar{background:var(--lav);font-size:14px;text-align:center;padding:9px 16px}
+.bar b{font-weight:700} .bar a{font-weight:700;margin-left:6px}
+.nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:-.04em}
+.logo i{width:26px;height:26px;border-radius:8px;background:var(--berry);display:grid;place-items:center;color:#fff;font:400 20px/1 'Pinyon Script',cursive;font-style:normal;padding-top:3px}
+.nav nav{display:flex;gap:26px;margin:0 auto;font-weight:600;font-size:15px}
+.nav nav a{text-decoration:none}
+.nav nav a:hover{color:var(--berry)}
+.nav .acts{display:flex;gap:8px}
+.menu{display:none}
+@media (max-width:860px){ .nav nav,.nav .acts .btn-g{display:none} .nav .wrap{gap:12px;justify-content:space-between} }
+/* hero */
+.hero{padding:64px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero .lead{margin:22px 0 30px}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero .proof{display:flex;gap:18px;margin-top:28px;color:var(--muted);font-size:14px;flex-wrap:wrap}
+.hero .proof b{color:var(--ink)}
+.art{position:relative;border-radius:32px;background:linear-gradient(160deg,var(--pink),var(--lav));aspect-ratio:1/1.02;overflow:hidden}
+.art img{position:absolute;left:50%;bottom:-2%;width:82%;transform:translateX(-50%)}
+.float{position:absolute;z-index:2;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:10px 14px;font-size:14px;display:flex;align-items:center;gap:10px;font-weight:600;animation:bob 6s ease-in-out infinite}
+.float small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.float .av{width:34px;height:34px;border-radius:50%;background:var(--butter);display:grid;place-items:center;font-weight:800;font-size:13px}
+.f1{top:8%;left:-4%;transform:rotate(-4deg)} .f2{top:22%;right:-3%;animation-delay:-2s} .f3{bottom:12%;left:-5%;animation-delay:-4s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media (max-width:900px){ .hero .wrap{grid-template-columns:1fr} .art{max-width:520px;margin:0 auto;width:100%} .f1{left:2%} .f3{left:2%} .f2{right:2%} }
+/* feature strip */
+.strip{padding:20px 0 70px}
+.strip .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:14px;min-height:190px}
+.tile h3{font-size:18px}
+.mini{background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 0 rgba(0,0,0,.04);margin-top:auto}
+.mini b{font-weight:700;display:block;font-size:13.5px} .mini small{color:var(--muted);font-size:12px}
+.mini .av{width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:11px;flex:none}
+.mini .chip{margin-left:auto}
+.qr{width:30px;height:30px;flex:none;border-radius:6px;background:
+ conic-gradient(from 90deg at 30% 30%,#151114 25%,transparent 0) 0 0/10px 10px,#fff;border:3px solid #151114}
+@media (max-width:980px){ .strip .grid{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:520px){ .strip .grid{grid-template-columns:1fr} }
+/* section heads */
+section.s{padding:80px 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:34px;flex-wrap:wrap}
+.head .lead{margin-top:14px}
+/* phones */
+.show{background:var(--soft);border-radius:36px;padding:56px 0;overflow:hidden}
+.show .wrap{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
+.phones{display:flex;justify-content:center;gap:16px;align-items:flex-end}
+.phone{width:min(210px,30%);aspect-ratio:9/19;border-radius:30px;background:#151114;padding:7px;box-shadow:var(--sh);flex:none}
+.phone .sc{width:100%;height:100%;border-radius:24px;overflow:hidden;background:#fff;position:relative}
+.phone .sc img{width:100%;height:100%;object-fit:cover}
+.phone.mid{width:min(240px,34%);transform:translateY(-18px)}
+.pin{position:absolute;inset:auto 10px 10px 10px;background:rgba(255,255,255,.94);border-radius:14px;padding:10px;font-size:12px;text-align:center}
+.pin b{display:block;font:400 22px/1.1 'Pinyon Script',cursive;color:var(--berry)}
+.sec-page{display:flex;flex-direction:column;height:100%;padding:16px 12px;gap:10px;background:#FBF6F1;text-align:center}
+.sec-page small{font-weight:700;letter-spacing:.16em;font-size:9px;color:var(--berry)}
+.sec-page .pp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sec-page .pp img{aspect-ratio:3/4;border-radius:40px 40px 10px 10px;object-fit:cover}
+.sec-page .nm{font:400 20px/1 'Pinyon Script',cursive;color:var(--ink)}
+.sec-page .tx{font-size:9.5px;color:var(--muted);line-height:1.4}
+.sec-page .gal{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto}
+.sec-page .gal img{aspect-ratio:1;border-radius:8px;object-fit:cover}
+.sec-page .gal img:first-child{grid-column:1/-1;aspect-ratio:16/10}
+@media (max-width:900px){ .show .wrap{grid-template-columns:1fr} }
+/* themes */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{font:600 14px/1 inherit;border:0;background:var(--soft);padding:10px 16px;border-radius:999px;cursor:pointer;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tcard{text-decoration:none;display:block}
+.tcard .stage{position:relative;border-radius:var(--r);background:var(--soft);aspect-ratio:1/1.05;overflow:hidden;transition:background .25s}
+.tcard:hover .stage{background:#EFE9EC}
+.tcard .pg{position:absolute;bottom:-6%;width:44%;aspect-ratio:9/16;border-radius:12px;overflow:hidden;box-shadow:var(--sh);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.tcard .pg img{width:100%;height:100%;object-fit:cover}
+.tcard .pg.c{left:28%;bottom:7%;z-index:2;width:46%}
+.tcard .pg.l{left:7%;transform:rotate(-7deg)} .tcard .pg.r{right:7%;transform:rotate(7deg)}
+.tcard:hover .pg.l{transform:rotate(-10deg) translateX(-6px)} .tcard:hover .pg.r{transform:rotate(10deg) translateX(6px)} .tcard:hover .pg.c{transform:translateY(-6px)}
+.tcard .meta{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:700}
+.tcard .tag{font:700 12px/1 inherit;padding:6px 9px;border-radius:8px;background:var(--lav)}
+.tcard .tag.cx{background:var(--butter)}
+.more{display:flex;justify-content:center;margin-top:30px}
+@media (max-width:980px){ .themes{grid-template-columns:repeat(2,1fr)} }
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.b{border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px;min-height:250px;overflow:hidden;position:relative}
+.b .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.b p{color:var(--ink-2);font-size:15px;max-width:40ch}
+.b1{grid-column:span 4;background:var(--lav)} .b2{grid-column:span 2;background:var(--soft)}
+.b3{grid-column:span 2;background:var(--soft)} .b4{grid-column:span 2;background:var(--mint)} .b5{grid-column:span 2;background:var(--lime)}
+.ui{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 0 rgba(0,0,0,.04);font-size:13px;margin-top:auto}
+.ui .row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.ui .row:first-of-type{border-top:0}
+.ui .row b{font-weight:700;display:block} .ui .row small{color:var(--muted)}
+.ui .row .chip{margin-left:auto}
+.ui .lbl{font-weight:700;display:flex;justify-content:space-between;margin-bottom:4px}
+.ui .lbl small{color:var(--muted);font-weight:500}
+.field{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-weight:600}
+.field small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.swatches{display:flex;gap:8px;margin-top:auto}
+.swatches img{width:56px;height:96px;border-radius:10px;object-fit:cover;box-shadow:var(--sh)}
+.swatches img:nth-child(2){outline:3px solid var(--berry);outline-offset:2px}
+.url{background:#fff;border-radius:12px;padding:10px 12px;font:600 13px/1.4 ui-monospace,Menlo,monospace;word-break:break-all;margin-top:auto}
+.url em{font-style:normal;background:var(--hl);border-radius:4px;padding:0 3px}
+.bars{display:grid;gap:8px}
+.bars div{display:grid;grid-template-columns:90px 1fr 34px;gap:8px;align-items:center;font-size:12.5px}
+.bars i{height:8px;border-radius:99px;background:#fff;overflow:hidden;position:relative}
+.bars i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--ink);border-radius:99px}
+.chat{display:flex;gap:10px;align-items:flex-end;margin-top:auto}
+.bub{background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:13px;box-shadow:0 1px 0 rgba(0,0,0,.04);max-width:30ch}
+.bub.me{border-radius:16px 16px 4px 16px;background:var(--ink);color:#fff;margin-left:auto}
+.b1 .wrap2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:auto;align-items:end}
+@media (max-width:980px){ .bento{grid-template-columns:1fr 1fr} .b1,.b2,.b3,.b4,.b5{grid-column:span 1} .b1{grid-column:1/-1} }
+@media (max-width:600px){ .bento{grid-template-columns:1fr} .b1 .wrap2{grid-template-columns:1fr} }
+/* pricing */
+.prices{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pc{border:1.5px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;background:#fff}
+.pc .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;flex-wrap:wrap}
+.pc .amt{font-size:38px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.pc .amt small{display:block;font-size:13px;font-weight:500;letter-spacing:0;color:var(--muted);margin-top:6px}
+.pc ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14.5px}
+.pc li{display:flex;gap:9px} .pc li::before{content:"";flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2 7 10.6l4.5-5' fill='none' stroke='%231F6B43' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.pc .btn{margin-top:auto;width:100%}
+.pc.hot{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pc.hot .amt small,.pc.hot ul{color:#E9E3E6}
+.pc.hot li::before{background-color:#2E3B33}
+.pc.hot .btn{background:#fff;color:var(--ink)}
+.note{color:var(--muted);font-size:14px;margin-top:18px}
+@media (max-width:1020px){ .prices{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:560px){ .prices{grid-template-columns:1fr} }
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
+details{border-bottom:1.5px solid var(--line);padding:18px 0}
+summary{cursor:pointer;list-style:none;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:.8;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--ink-2);margin-top:10px;max-width:60ch}
+@media (max-width:860px){ .faq{grid-template-columns:1fr} }
+/* closing */
+.end{border-radius:36px;background:var(--berry);color:#fff;padding:60px 40px;display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;overflow:hidden}
+.end .lead{color:#F5E4EA;margin:16px 0 26px}
+.end .btn-p{background:#fff;color:var(--berry);box-shadow:none}
+.end img{width:100%;max-width:340px;margin:0 auto -60px;border-radius:24px 24px 0 0}
+@media (max-width:860px){ .end{grid-template-columns:1fr;padding:44px 24px} }
+footer{padding:50px 0 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{text-decoration:none;margin-left:18px} footer a:hover{color:var(--ink)}
+.compare{position:fixed;right:16px;bottom:16px;z-index:50;background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font:700 13px/1 inherit;text-decoration:none;box-shadow:var(--sh)}
+@media (max-width:600px){ .tcard .meta{flex-direction:column;align-items:flex-start;gap:6px;font-size:15px} .pin{font-size:10px;padding:6px;inset:auto 6px 6px 6px} .pin b{font-size:15px} .compare{font-size:12px;padding:9px 13px} }
+/* reveal */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){ .rv{opacity:1;transform:none;transition:none} .float{animation:none} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+<a class="sr-only" href="#main">Lewati ke isi</a>
+<div class="bar"><b>Baru:</b> belum punya foto? Undangan tetap cantik dengan ilustrasi mempelai &amp; galeri bawaan. <a href="/#tema">Lihat tema</a></div>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="/beranda-baru.html" aria-label="Sakara, beranda"><i aria-hidden="true">s</i>sakara</a>
+    <nav aria-label="Menu utama"><a href="#tema">Tema</a><a href="#cara">Cara kerja</a><a href="#harga">Harga</a><a href="#faq">FAQ</a></nav>
+    <div class="acts"><a class="btn btn-g btn-sm" href="/#buat">Masuk</a><a class="btn btn-p btn-sm" href="/#buat">Coba gratis</a></div>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Undangan yang <span class="mark">dikenang</span>, bukan cuma dibuka.</h1>
+      <p class="lead">Tema dilukis tangan, nama tamu di tiap link, konfirmasi hadir, amplop digital, sampai buku tamu QR di hari H. Semuanya dari satu tempat.</p>
+      <div class="ctas"><a class="btn btn-p" href="/#buat">Coba gratis</a><a class="btn btn-g" href="#tema">Lihat 38 tema</a></div>
+      <div class="proof"><span><b>Rp0</b> untuk mencoba</span><span><b>Sekali bayar</b>, tanpa langganan</span><span><b>Garansi</b> uang kembali 7 hari</span></div>
+    </div>
+    <div class="art" aria-hidden="true">
+      <img src="/assets/home/d-pasangan-v3.webp" alt="" width="547" height="700">
+      <div class="float f1"><span class="av">✓</span><div>128 tamu hadir<small>dari 150 undangan</small></div></div>
+      <div class="float f2"><div>42 ucapan baru<small>“Selamat, semoga sakinah!”</small></div></div>
+      <div class="float f3"><span class="av" style="background:var(--mint)">Rp</span><div>Amplop dari Om Darmawan<small>BCA · baru saja</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="strip" aria-label="Fitur utama">
+  <div class="wrap grid">
+    <div class="tile rv" style="background:var(--lime)"><h3>Tamu menjawab langsung dari undangan</h3>
+      <div class="mini"><span class="av">RM</span><div><b>Raka Mahendra</b><small>Keluarga · 2 orang</small></div><span class="chip ok">Hadir</span></div></div>
+    <div class="tile rv" style="background:var(--lav)"><h3>Scan QR, tamu langsung tercatat</h3>
+      <div class="mini"><span class="qr" aria-hidden="true"></span><div><b>Keluarga Wibowo</b><small>4 orang · 10.42</small></div></div></div>
+    <div class="tile rv" style="background:var(--pink)"><h3>Ucapan &amp; doa dari semua tamu</h3>
+      <div class="mini"><div><b>Sari Rahma</b><small>Selamat ya, semoga jadi keluarga yang sakinah.</small></div></div></div>
+    <div class="tile rv" style="background:var(--mint)"><h3>Amplop digital, tanpa repot konfirmasi</h3>
+      <div class="mini"><span class="av" style="background:var(--butter)">Rp</span><div><b>Amplop dari Dina</b><small>GoPay · 19.04</small></div></div></div>
+  </div>
+</section>
+
+<div class="wrap">
+<section class="show rv" aria-labelledby="h-show">
+  <div class="wrap">
+    <div>
+      <h2 id="h-show">Begini undangan yang <span class="mark l">diterima tamu</span>.</h2>
+      <p class="lead" style="margin:16px 0 24px">Setiap tamu menerima link dengan namanya sendiri. Sampul dibuka, musik mengalun, lalu mereka menggulir sampai bagian konfirmasi hadir.</p>
+      <a class="btn btn-o" href="/#demo">Lihat contoh lengkap</a>
+    </div>
+    <div class="phones" aria-hidden="true">
+      <div class="phone"><div class="sc"><img src="/assets/home/kebun-sage.webp" alt="" loading="lazy"><div class="pin">Kepada Yth.<b>Budi &amp; Keluarga</b></div></div></div>
+      <div class="phone mid"><div class="sc"><div class="sec-page"><small>MEMPELAI</small><div class="pp"><img src="/assets/mempelai/wanita-hijab.webp" alt="" loading="lazy"><img src="/assets/mempelai/pria.webp" alt="" loading="lazy"></div><div class="nm">Sarah &amp; Raka</div><p class="tx">Dengan memohon rahmat dan ridha Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami.</p><div class="gal"><img src="/assets/mempelai/galeri-1.webp" alt="" loading="lazy"><img src="/assets/mempelai/galeri-2.webp" alt="" loading="lazy"><img src="/assets/mempelai/galeri-3.webp" alt="" loading="lazy"></div></div></div></div>
+      <div class="phone"><div class="sc"><img src="/assets/home/draperi-zamrud.webp" alt="" loading="lazy"></div></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<section class="s" id="tema" aria-labelledby="h-tema">
+  <div class="wrap">
+    <div class="head"><div><h2 id="h-tema">38 tema dilukis tangan, <span class="mark v">terus bertambah</span>.</h2><p class="lead">Pilih satu, ketik nama kalian, langsung jadi. Ganti tema kapan saja, isi undangan ikut pindah.</p></div></div>
+    <div class="filters" role="group" aria-label="Filter tema">
+      <button type="button" data-f="all" aria-pressed="true">Semua</button><button type="button" data-f="floral" aria-pressed="false">Floral</button><button type="button" data-f="adat" aria-pressed="false">Adat</button><button type="button" data-f="draperi" aria-pressed="false">Draperi</button><button type="button" data-f="custom" aria-pressed="false">Pakai foto</button>
+    </div>
+    <div class="themes" id="themes"></div>
+    <div class="more"><a class="btn btn-g" href="/#tema">Lihat semua tema</a></div>
+  </div>
+</section>
+
+<section class="s" id="cara" aria-labelledby="h-cara" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head"><h2 id="h-cara">Dari isi nama sampai <span class="mark">sambut tamu</span>.</h2></div>
+    <div class="bento">
+      <article class="b b1 rv"><span class="n">1</span><h3>Isi nama &amp; tanggal, pilih tema</h3><p>Cukup tiga hal untuk mulai. Pratinjau berubah saat kalian mengetik.</p>
+        <div class="wrap2"><div class="ui"><div class="field"><small>Nama panggilan</small>Sarah</div><div class="field"><small>Tanggal akad</small>Sabtu, 14 Februari 2027</div></div>
+        <div class="swatches"><img src="/assets/home/kebun-lila.webp" alt="" loading="lazy"><img src="/assets/home/teras.webp" alt="" loading="lazy"><img src="/assets/home/kawung.webp" alt="" loading="lazy"><img src="/assets/home/songket.webp" alt="" loading="lazy"></div></div></article>
+      <article class="b b2 rv"><span class="n">2</span><h3>Semua tamu dalam satu daftar</h3><p>Impor dari Excel, kelompokkan per keluarga.</p>
+        <div class="ui"><div class="row"><span class="av" style="width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:11px">DA</span><div><b>Dina Amalia</b><small>Kantor · 1 kursi</small></div><span class="chip wait">Belum</span></div><div class="row"><span class="av" style="width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:11px">KW</span><div><b>Kel. Wibowo</b><small>Keluarga · 4 kursi</small></div><span class="chip ok">Hadir</span></div></div></article>
+      <article class="b b3 rv"><span class="n">3</span><h3>Link dengan nama tiap tamu</h3><p>Kirim lewat WhatsApp satu per satu atau berurutan.</p>
+        <div class="url">undangansakara.vercel.app/u/sarah-raka?to=<em>Budi</em></div></article>
+      <article class="b b4 rv"><span class="n">4</span><h3>Pantau jawaban per grup</h3><p>Tahu siapa yang belum menjawab, lalu kirim pengingat.</p>
+        <div class="ui bars"><div>Keluarga<i style="--w:82%"></i><b>9/11</b></div><div>Kantor<i style="--w:64%"></i><b>7/11</b></div><div>Teman<i style="--w:45%"></i><b>5/11</b></div></div></article>
+      <article class="b b5 rv"><span class="n">5</span><h3>Hari H: scan QR, simpan kenangan</h3><p>Buku tamu digital, lalu halaman kenangan setelah acara.</p>
+        <div class="chat"><div class="bub">Selamat menempuh hidup baru!</div><div class="bub me">Terima kasih sudah datang 🤍</div></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="harga" aria-labelledby="h-harga" style="background:var(--soft)">
+  <div class="wrap">
+    <div class="head"><div><h2 id="h-harga">Gratis sampai undangan <span class="mark">kalian jadi</span>.</h2><p class="lead">Coba semua tema tanpa bayar. Saat siap dibagikan, pilih paket. Sekali bayar, tanpa langganan.</p></div></div>
+    <div class="prices">
+      <div class="pc rv"><div class="top">Coba</div><div class="amt">Rp0<small>untuk mencoba</small></div><ul><li>Semua tema Lukisan</li><li>Pratinjau penuh di HP</li><li>Ilustrasi bawaan bila belum ada foto</li></ul><a class="btn btn-o" href="/#buat">Coba gratis</a></div>
+      <div class="pc rv"><div class="top">Undangan</div><div class="amt">Rp129.000<small>sekali bayar</small></div><ul><li>Bagikan undangan ke tamu</li><li>Konfirmasi hadir, ucapan &amp; doa</li><li>Amplop digital &amp; kado patungan</li><li>Album foto dari tamu</li></ul><a class="btn btn-o" href="/#buat">Pilih Undangan</a></div>
+      <div class="pc hot rv"><div class="top">Undangan Lengkap <span class="chip" style="background:#3A2E33;color:#fff">Paling lengkap</span></div><div class="amt">Rp349.000<small>sekali bayar</small></div><ul><li>Semua di Undangan</li><li>Link personal per tamu &amp; grup</li><li>Kirim WhatsApp berurutan &amp; pengingat</li><li>QR check-in &amp; buku tamu digital</li></ul><a class="btn" href="/#buat">Pilih Undangan Lengkap</a></div>
+      <div class="pc rv"><div class="top">Custom</div><div class="amt">Rp499.000<small>sekali bayar</small></div><ul><li>Tema Custom penuh foto</li><li>Editor bebas atur bagian</li><li>Fitur Undangan Lengkap (tanpa kado patungan)</li></ul><a class="btn btn-o" href="/#buat">Pilih Custom</a></div>
+    </div>
+    <p class="note">Naik paket nanti cukup bayar selisihnya. <a href="/#bandingkan">Bandingkan semua paket</a></p>
+  </div>
+</section>
+
+<section class="s" id="faq" aria-labelledby="h-faq">
+  <div class="wrap faq">
+    <h2 id="h-faq">Yang sering <span class="mark l">ditanyakan</span>.</h2>
+    <div>
+      <details><summary>Apakah benar gratis untuk dicoba?</summary><p>Ya. Kalian bisa mengisi undangan, mencoba semua tema Lukisan, dan melihat pratinjau penuh tanpa bayar. Pembayaran baru diperlukan saat undangan siap dibagikan ke tamu.</p></details>
+      <details><summary>Bisakah ganti tema setelah undangan diisi?</summary><p>Bisa, kapan saja. Nama, acara, foto, dan daftar tamu ikut pindah ke tema baru.</p></details>
+      <details><summary>Belum punya foto prewedding, bagaimana?</summary><p>Tidak masalah. Sakara menampilkan ilustrasi mempelai dan galeri bawaan yang senada dengan tema, sampai kalian mengunggah foto sendiri.</p></details>
+      <details><summary>Apakah tamu perlu memasang aplikasi?</summary><p>Tidak. Tamu cukup membuka link di HP. Konfirmasi hadir, ucapan, dan amplop digital semuanya dari halaman undangan.</p></details>
+      <details><summary>Bagaimana kalau tidak cocok setelah bayar?</summary><p>Ada garansi uang kembali 7 hari untuk semua paket berbayar.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="s" style="padding-top:0">
+  <div class="wrap">
+    <div class="end rv">
+      <div><h2>Mulai undangan kalian hari ini.</h2><p class="lead">Lima menit untuk melihat hasil pertamanya. Gratis sampai kalian yakin.</p><a class="btn btn-p" href="/#buat">Coba gratis</a></div>
+      <img src="/assets/mempelai/galeri-1.webp" alt="" loading="lazy">
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© 2026 Sakara · Undangan pernikahan digital</span><span><a href="/syarat.html">Syarat Layanan</a><a href="/privasi.html">Kebijakan Privasi</a></span></div></footer>
+<a class="compare" href="/">← Bandingkan dengan beranda sekarang</a>
+
+<script>
+const T=[
+ ['Kebun Sage','floral','kebun-sage'],['Teras Kamboja','adat','teras'],['Draperi Zamrud','draperi','draperi-zamrud'],['Kawung Sogan','adat','kawung'],
+ ['Kebun Lila','floral','kebun-lila'],['Songket Minang','adat','songket'],['Draperi Mawar','draperi','draperi-mawar'],['Taman Wisteria','floral','taman-wisteria'],
+ ['Joglo Sogan','adat','joglo'],['Kebun Mawar','floral','kebun-mawar'],['Photobox Archives','custom','cx-photobox'],['Drapery Emerald','custom','cx-drapery']
+];
+const inner=[['wanita-hijab','galeri-2'],['wanita','galeri-3'],['pria','galeri-5'],['galeri-1','galeri-6']];
+const box=document.getElementById('themes');
+function draw(f){
+  box.innerHTML=T.filter(t=>f==='all'||t[1]===f).slice(0,8).map((t,i)=>{
+    const cover=t[1]==='custom'?`/assets/thumbs/${t[2]}.webp`:`/assets/home/${t[2]}.webp`, [a,b]=inner[i%inner.length];
+    return `<a class="tcard" href="/#tema" aria-label="Lihat tema ${t[0]}"><div class="stage"><div class="pg l"><img src="/assets/mempelai/${a}.webp" alt="" loading="lazy"></div><div class="pg r"><img src="/assets/mempelai/${b}.webp" alt="" loading="lazy"></div><div class="pg c"><img src="${cover}" alt="" loading="lazy"></div></div><div class="meta"><span>${t[0]}</span><span class="tag${t[1]==='custom'?' cx':''}">${t[1]==='custom'?'Custom':'Lukisan'}</span></div></a>`;
+  }).join('');
+}
+draw('all');
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw(b.dataset.f);}));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
