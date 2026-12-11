@@ -461,6 +461,8 @@ const pairKeys = () => groomFirst() ? ['groom','bride'] : ['bride','groom'];
 const nickOf = w => (S[w].nick || (S[w].name||'').split(' ')[0] || '');
 const nicks = () => pairKeys().map(nickOf);
 function nameOrderHTML(){ const v=S.nameOrder||''; return `<div class="field" id="nameOrderWrap" style="margin-top:4px"><span style="font-weight:700;font-size:13.5px" id="noLbl">Urutan nama di undangan</span><div class="seg" role="group" aria-labelledby="noLbl">${[['','Sesuai tema'],['bride','Wanita dulu'],['groom','Pria dulu']].map(([k,l])=>`<button type="button" data-nameorder="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><span class="hint">Berlaku di sampul, bagian mempelai, dan penutup. ${v==='groom'?`Tampil: ${esc(S.groom.nick||'Raka')} &amp; ${esc(S.bride.nick||'Sarah')}.`:v==='bride'?`Tampil: ${esc(S.bride.nick||'Sarah')} &amp; ${esc(S.groom.nick||'Raka')}.`:'Mengikuti susunan bawaan tema yang dipilih.'}</span></div>`; }
+/* Amplop digital: rekening utama + rekening tambahan (S.gift.more) */
+const giftAccts = () => { const g=S.gift||{}; return [{bank:g.bank,acct:g.acct,holder:g.holder}, ...(Array.isArray(g.more)?g.more:[])].filter(a=>a&&String(a.acct||'').trim()); };
 const fontPair = () => FONT_PAIRS[S.fontPair] || null;
 const fpLoaded = new Set();
 function loadFontPair(k){ const fp=FONT_PAIRS[k]; if(!fp || fpLoaded.has(k)) return; fpLoaded.add(k); const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fp.gf+'&display=swap'; document.head.appendChild(l); }
@@ -597,7 +599,7 @@ function cxData(id){
   const main=res||akad||ev[0];
   d.event={date:(ev.find(e=>e.date)||{}).date||D.event.date, akad:evo(akad), resepsi:evo(res||(!akad?ev[0]:null)), mapsUrl: main&&main.venue ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${main.venue} ${main.address||''}`) : ''};
   const g=S.gift||{}, xg=X.gift||{};
-  d.gift={...D.gift, ...xg, address:xg.address||'', contacts:Object.values(xg.contacts||{}).filter(c=>c&&(c.name||c.phone)), accounts:[...(g.acct?[{bank:g.bank||'', number:String(g.acct).replace(/(\d{4})(?=\d)/g,'$1 '), holder:g.holder||''}]:[]), ...Object.values(xg.extra||{}).filter(a=>a&&(a.bank||a.number)).map(a=>({bank:a.bank||'', number:String(a.number||'').replace(/(\d{4})(?=\d)/g,'$1 '), holder:a.holder||''}))]};
+  d.gift={...D.gift, ...xg, address:xg.address||'', contacts:Object.values(xg.contacts||{}).filter(c=>c&&(c.name||c.phone)), accounts:[...giftAccts().map(a=>({bank:a.bank||'', number:String(a.acct).replace(/(\d{4})(?=\d)/g,'$1 '), holder:a.holder||''})), ...Object.values(xg.extra||{}).filter(a=>a&&(a.bank||a.number)).map(a=>({bank:a.bank||'', number:String(a.number||'').replace(/(\d{4})(?=\d)/g,'$1 '), holder:a.holder||''}))]};
   const q=(cxLang(t)==='en' && S.quoteMode!=='custom' && S.quoteMode!=='none') ? ((CX_OPEN_EN[S.opening||'islam']||CX_OPEN_EN.umum).quote) : quoteText(); if(X.quote) d.quote=X.quote; else if(q){ const i=q.lastIndexOf('—'); d.quote = i>0 ? {text:q.slice(0,i).trim(), source:q.slice(i+1).trim()} : {text:q, source:''}; } else d.quote={text:'',source:''};
   const st=S.story&&S.story.on&&(S.story.items||[]).length ? {title:(X.story&&X.story.title)||D.story.title, items:S.story.items.map(it=>({title:[it.title,it.date].filter(Boolean).join(' · '), text:it.text||'', img:it.img||''}))} : {title:D.story.title, items:[]};
   d.story=st;
@@ -953,13 +955,13 @@ function invHTML0(opts={}){
     </section>`;
   if(S.gift.on) sec.hadiah = `<section id="${id}-hadiah">
       <h3>Tanda kasih</h3>
-      <p class="lead">Doa restu Anda adalah hadiah terindah bagi kami. Bila ingin memberi tanda kasih, bisa melalui rekening berikut.</p>
-      <div class="bank">
-        <div class="bn">${esc(S.gift.bank)}</div>
-        <div class="row"><div class="ac">${esc(S.gift.acct.replace(/(\d{4})(?=\d)/g,'$1 '))}</div></div>
-        <div style="font-size:13px;opacity:.8">a.n. ${esc(S.gift.holder)}</div>
-        <button class="ibtn bank-copy" data-act="copy" data-v="${esc(S.gift.acct)}" aria-label="Salin nomor rekening">${ico('copy')}Salin</button>
-      </div>
+      <p class="lead">Doa restu Anda adalah hadiah terindah bagi kami. Bila ingin memberi tanda kasih, bisa melalui ${giftAccts().length>1?'salah satu rekening':'rekening'} berikut.</p>
+      ${(giftAccts().length?giftAccts():[{bank:S.gift.bank,acct:S.gift.acct||'',holder:S.gift.holder}]).map(a=>`<div class="bank">
+        <div class="bn">${esc(a.bank||'')}</div>
+        <div class="row"><div class="ac">${esc(String(a.acct||'').replace(/(\d{4})(?=\d)/g,'$1 '))}</div></div>
+        <div style="font-size:13px;opacity:.8">a.n. ${esc(a.holder||'')}</div>
+        <button class="ibtn bank-copy" data-act="copy" data-v="${esc(a.acct||'')}" aria-label="Salin nomor rekening ${esc(a.bank||'')}">${ico('copy')}Salin</button>
+      </div>`).join('')}
       <p class="gift-note">Tidak perlu konfirmasi. Cukup tulis nama Anda di berita transfer supaya kami bisa mengenali dan berterima kasih.</p>
       <div data-giftconfirm><button class="gift-opt" data-act="gift-confirm" data-name="${esc(guest==='Bapak/Ibu/Saudara/i'?'':guest)}">Ingin menitipkan nama dan doa? <span>(opsional)</span></button></div>
     </section>`;
@@ -1523,6 +1525,11 @@ function renderStepCore(onlyHTML, iOverride){
         ${fld('gb','Bank / e-wallet',S.gift.bank,{bind:'gift.bank',ph:'BCA / Mandiri / GoPay'})}
         ${fld('ga','Nomor rekening',S.gift.acct,{bind:'gift.acct',ph:'1234567890'})}
         ${fld('gh','Atas nama',S.gift.holder,{bind:'gift.holder',full:1})}
+        ${(S.gift.more||[]).map((a,i)=>`<div class="gift-more" style="grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px;margin-top:4px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:14px">Rekening ${i+2}</b><button type="button" class="btn btn-ghost btn-sm" data-giftrm="${i}" aria-label="Hapus rekening ${i+2}">Hapus</button></div><div class="fgrid">
+          ${fld('gmb'+i,'Bank / e-wallet',a.bank||'',{bind:`gift.more.${i}.bank`,ph:'BCA / Mandiri / GoPay'})}
+          ${fld('gma'+i,'Nomor rekening',a.acct||'',{bind:`gift.more.${i}.acct`,ph:'1234567890'})}
+          ${fld('gmh'+i,'Atas nama',a.holder||'',{bind:`gift.more.${i}.holder`,full:1})}</div></div>`).join('')}
+        ${(S.gift.more||[]).length<4?`<button type="button" class="btn btn-soft btn-sm" data-giftadd style="grid-column:1/-1;justify-self:start">${ico('plus')}Tambah rekening atau e-wallet</button>`:''}
       </div>
       <div class="toggle-row"><div><b>Ucapan &amp; doa</b><div class="muted" style="font-size:14px">Doa dan ucapan tamu tampil di undangan. Ada yang kurang pas? Sembunyikan saja dari dashboard.</div></div><label class="switch"><input type="checkbox" data-bind="wishesOn" ${S.wishesOn?'checked':''} aria-label="Ucapan dan doa"><span></span></label></div>
       <div class="toggle-row" style="flex-wrap:wrap"><div><b>Galeri foto</b><div class="muted" style="font-size:14px">Pilih sampai 8 foto favorit. Foto pertama akan tampil paling besar.</div></div><label class="switch"><input type="checkbox" data-bind="galleryOn" ${S.galleryOn?'checked':''} aria-label="Galeri foto"><span></span></label>
@@ -1609,6 +1616,8 @@ $('#stepForm').addEventListener('click', e=>{
   const p=e.target.closest('[data-pick]'); if(p){ const id=p.dataset.pick; const go=()=>{ cxApplyTheme(id); save(); renderStep(); refreshPreview(); if(EDIT.on) edRail(); renderStepper&&!EDIT.on&&renderStepper(); }; if(isCx(id)!==isCx(S.theme)) cxSwitch(id, go); else go(); }
   const a=e.target.closest('[data-acc]'); if(a){ S.accent=a.dataset.acc||null; save(); renderStep(); refreshPreview(); }
   const fo=e.target.closest('[data-font]'); if(fo){ S.font=fo.dataset.font; save(); renderStep(); refreshPreview(); }
+  const gad=e.target.closest('[data-giftadd]'); if(gad){ S.gift.more=[...(S.gift.more||[]), {bank:'',acct:'',holder:S.gift.holder||''}]; save(); renderStep(); refreshPreview(); setTimeout(()=>{ const f=document.getElementById('gmb'+(S.gift.more.length-1)); if(f) f.focus(); },0); return; }
+  const grm=e.target.closest('[data-giftrm]'); if(grm){ S.gift.more.splice(+grm.dataset.giftrm,1); save(); renderStep(); refreshPreview(); return; }
   const nob=e.target.closest('[data-nameorder]'); if(nob){ S.nameOrder=nob.dataset.nameorder||null; save(); renderStep(); refreshPreview(); return; }
   const fpb=e.target.closest('[data-fpair]'); if(fpb){ const k=fpb.dataset.fpair; S.fontPair = k==='tema'?null:k; S.font='tema'; save(); renderStep(); refreshPreview(); }
 });
