@@ -246,7 +246,7 @@
      Nama yang berdiri sendiri (span) cukup ditukar isinya supaya gaya posisi tema (n1/n2, kiri/kanan) tetap. */
   const BS = '[data-k^="couple.bride."],[data-src^="photos.bride"]', GS = '[data-k^="couple.groom."],[data-src^="photos.groom"]';
   const has = (el, sel) => el.matches(sel) || !!el.querySelector(sel);
-  const big = el => /^(SECTION|MAIN|BODY|HTML|ARTICLE)$/.test(el.tagName) || el.matches("[data-section]") || !!el.querySelector("section,[data-section]");
+  const big = el => /^(SECTION|MAIN|BODY|HTML)$/.test(el.tagName) || el.matches("[data-section]") || !!el.querySelector("section,[data-section]");
   function swapNodes(a, b) { const m = document.createComment(""); a.replaceWith(m); b.replaceWith(a); m.replaceWith(b); }
   function nameOrder(o) {
     const seen = new Set();
@@ -262,7 +262,12 @@
       if ((want === "bride") === bFirst) return;
       const leaf = x => !x.children.length && x.hasAttribute("data-k");
       if (leaf(b) && leaf(g)) { const k = b.getAttribute("data-k"), tx0 = b.textContent; b.setAttribute("data-k", g.getAttribute("data-k")); b.textContent = g.textContent; g.setAttribute("data-k", k); g.textContent = tx0; }
-      else swapNodes(b, g);
+      else {
+        swapNodes(b, g);
+        /* kartu berjudul berurutan (mis. Photobox "Introducing the" lalu "And here's the"): kalimat pembukanya ikut tukar supaya urutan cerita tetap pas */
+        const ta = (b.querySelector("h3") || {}).firstChild, tb = (g.querySelector("h3") || {}).firstChild;
+        if (ta && tb && ta.nodeType === 3 && tb.nodeType === 3) for (const k of ["nodeValue", "__sk", "__skKey"]) { const x = ta[k]; ta[k] = tb[k]; tb[k] = x; }
+      }
     });
   }
 
