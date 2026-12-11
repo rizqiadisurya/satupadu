@@ -3688,8 +3688,9 @@ html:not(.on-home) .display :is(i,em){font-style:italic}
 /* Audit UI/UX Des 2026 — D2: angka di tab dashboard kontras ≥ 4,5:1 */
 .cnt,.dtabs .cnt,.dsh-side nav .cnt{color:#8A4550}
 /* D1: tamu yang sudah dikirimi cukup ikon WhatsApp polos; tombol berwarna hanya untuk yang belum */
-.g-resend{width:40px;padding:0;justify-content:center;color:var(--muted,#6F5B63)}
-.g-resend .icon{margin:0}
+.g-resend{color:var(--muted,#6F5B63)}
+td.acts .g-resend{width:40px;padding:0;justify-content:center}
+td.acts .g-resend .g-resend-t{display:none}
 /* D3/D4: kartu di HP — baris kosong disembunyikan, tombol aksi rata kanan */
 @media (max-width:640px){
   .tbl-stack td.td-empty{display:none}

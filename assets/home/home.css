@@ -104,7 +104,7 @@ body.edh-loading{overflow:hidden}
 .edh .e-intro .e-eyebrow{margin-bottom:34px}
 .edh .e-statement{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.2vw,64px);line-height:1.12;max-width:20ch}
 .edh .e-statement em{font-style:italic}
-.edh .e-statement .e-w{color:rgba(58,42,46,.42);transition:color .2s}
+.edh .e-statement .e-w{color:rgba(58,42,46,.56);transition:color .2s}
 .edh .e-statement .e-w.e-on{color:var(--ink)}
 .edh .e-statement em .e-w.e-on{color:var(--wine)}
 .edh .e-intro-row{display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:end;margin-top:70px}
@@ -139,7 +139,7 @@ body.edh-loading{overflow:hidden}
 .edh .e-cara-sticky img.e-on{opacity:1;scale:1}
 .edh .e-cara-sticky img{top:34px;height:calc(100% - 34px)}
 .edh .e-cara h2{font-size:clamp(38px,4.4vw,68px);margin-bottom:34px}
-.edh .e-step{display:grid;grid-template-columns:3ch 1fr;gap:4px 16px;border-top:1px solid var(--line);padding:28px 0;opacity:.45;transition:opacity .5s}
+.edh .e-step{display:grid;grid-template-columns:3ch 1fr;gap:4px 16px;border-top:1px solid var(--line);padding:28px 0;opacity:.72;transition:opacity .5s}
 .edh .e-step.e-on{opacity:1}
 .edh .e-step:hover{opacity:.85}.edh .e-step.e-on:hover{opacity:1}
 .edh .e-step .e-num{grid-row:1/4;font-family:var(--serif);font-variant-numeric:lining-nums;font-size:clamp(40px,4vw,54px);text-align:left;line-height:.9;color:var(--rose);font-weight:400}
