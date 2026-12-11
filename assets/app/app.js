@@ -1933,7 +1933,7 @@ function renderEditor(){
   if(!root.dataset.built){ root.dataset.built=1;
     root.innerHTML = `<header class="ed-top">
         <a class="btn btn-ghost btn-sm ed-back" href="#dashboard" aria-label="Kembali ke dashboard">${ico('home')}<span>Dashboard</span></a>
-        <div class="ed-title"><b>${esc(S.bride.nick)} &amp; ${esc(S.groom.nick)}</b><span class="ed-save" id="edSave" data-s="ok"></span></div>
+        <div class="ed-title"><b>${pairKeys().map(w=>esc(S[w].nick)).join(' &amp; ')}</b><span class="ed-save" id="edSave" data-s="ok"></span></div>
         <div class="ed-tools">
           <button type="button" class="ed-ib" data-act="ed-undo" aria-label="Urungkan" title="Urungkan (Ctrl+Z)">${ico('undo')}</button>
           <button type="button" class="ed-ib" data-act="ed-redo" aria-label="Ulangi" title="Ulangi (Ctrl+Shift+Z)">${ico('redo')}</button>
@@ -2057,7 +2057,7 @@ const WA_TOKENS = [['{nama}','Nama tamu'],['{pasangan}','Nama kalian'],['{acara}
 const waTpl = kind => (kind==='remind' ? S.waTplR : S.waTpl) || WA_DEF[kind==='remind'?'remind':'invite'];
 function waFill(tpl, g){
   const ev=guestEvents(g), d=(ev[0]||S.events[0]||{}).date;
-  let out = tpl.replace(/\{nama\}/g, g.name||'').replace(/\{pasangan\}/g, `${S.bride.nick} & ${S.groom.nick}`).replace(/\{acara\}/g, ev.map(e=>e.type).filter(Boolean).join(' dan ')||'acara').replace(/\{tanggal\}/g, d?fmtDate(d):'').replace(/\{link\}/g, link(g));
+  let out = tpl.replace(/\{nama\}/g, g.name||'').replace(/\{pasangan\}/g, pairKeys().map(w=>S[w].nick).join(' & ')).replace(/\{acara\}/g, ev.map(e=>e.type).filter(Boolean).join(' dan ')||'acara').replace(/\{tanggal\}/g, d?fmtDate(d):'').replace(/\{link\}/g, link(g));
   if(!/\{link\}/.test(tpl)) out += `\n\n${link(g)}`;
   return out;
 }
@@ -2905,7 +2905,7 @@ function renderCheckin(){
   const help = ciHelpSeen ? '' : `<div class="ci2-help"><b>Cara pakai</b><ol><li><span>1</span><p>Tamu datang, minta tunjukkan <b>QR di undangan</b> mereka.</p></li><li><span>2</span><p>Ketuk <b>Scan QR</b>. Tidak punya QR? <b>Cari namanya</b>.</p></li><li><span>3</span><p>Cek jumlah orang dan kado, lalu ketuk <b>Check-in</b>.</p></li></ol><button class="btn btn-soft btn-sm" data-act="ci-help-ok">Mengerti</button></div>`;
   root.innerHTML = `
     <header class="ci2-top"><div class="ci2-top-in">
-      <div class="ci2-brand"><b>Buku tamu</b><span>${esc(S.bride.nick)} &amp; ${esc(S.groom.nick)}</span></div>
+      <div class="ci2-brand"><b>Buku tamu</b><span>${pairKeys().map(w=>esc(S[w].nick)).join(' &amp; ')}</span></div>
       <label class="ci2-ses"><span>Sesi</span><select id="ciSes" aria-label="Sesi acara">${S.events.map((e,i)=>`<option value="${i}" ${i===ciSession?'selected':''}>${esc(e.type||'Acara '+(i+1))}${e.start?' · '+esc(e.start):''}</option>`).join('')}</select></label>
       <button class="ci2-ib" data-act="ci-menu" aria-label="Pengaturan">${ico('menu')}</button>
     </div>
@@ -3602,7 +3602,7 @@ function knTabHTML(){
   return head+`<div class="kn-body">${b}</div>`;
 }
 function thxSesi(g){ const ev=g.checkin && S.events[g.checkin.session]; return (ev&&ev.type) || (S.events[0]&&S.events[0].type) || 'acara'; }
-function thxText(g,tpl){ return tpl.replace(/\{nama\}/g, g.name).replace(/\{sesi\}/g, thxSesi(g).toLowerCase()).replace(/\{pasangan\}/g, `${S.bride.nick} & ${S.groom.nick}`); }
+function thxText(g,tpl){ return tpl.replace(/\{nama\}/g, g.name).replace(/\{sesi\}/g, thxSesi(g).toLowerCase()).replace(/\{pasangan\}/g, pairKeys().map(w=>S[w].nick).join(' & ')); }
 function thxWa(g,tpl){ return `https://wa.me/${(g.phone||'').replace(/\D/g,'').replace(/^0/,'62')}?text=${encodeURIComponent(thxText(g,tpl))}`; }
 const thxTpl = () => thxF==='datang'?(S.thanksMsg||THX_DEF):(S.thanksMsg2||THX_DEF2);
 function markThanked(id){ if(!S.thanked.includes(id)){ S.thanked.push(id); save(); } }
@@ -3663,7 +3663,7 @@ function printHTML(html, kind){
 }
 function printPoster(){
   const t=themeById(S.theme);
-  printHTML(`<div class="pp" style="${themeStyle(t,S.accent,fontOf())}"><div class="pp-in"><small>Album dari tamu</small><h1>${esc(S.bride.nick)} <i>&amp;</i> ${esc(S.groom.nick)}</h1><p class="pp-l">Bagikan foto momen hari ini</p><div class="pp-qr">${qrSVG(albumLink(),420)}</div><ol><li>Buka kamera HP, arahkan ke QR</li><li>Pilih foto dari galeri atau ambil langsung</li><li>Kirim. Tanpa aplikasi, tanpa akun</li></ol><p class="pp-u">${esc(albumLink().replace(/^https?:\/\//,''))}</p></div></div>`, 'pp');
+  printHTML(`<div class="pp" style="${themeStyle(t,S.accent,fontOf())}"><div class="pp-in"><small>Album dari tamu</small><h1>${pairKeys().map(w=>esc(S[w].nick)).join(' <i>&amp;</i> ')}</h1><p class="pp-l">Bagikan foto momen hari ini</p><div class="pp-qr">${qrSVG(albumLink(),420)}</div><ol><li>Buka kamera HP, arahkan ke QR</li><li>Pilih foto dari galeri atau ambil langsung</li><li>Kirim. Tanpa aplikasi, tanpa akun</li></ol><p class="pp-u">${esc(albumLink().replace(/^https?:\/\//,''))}</p></div></div>`, 'pp');
 }
 
 /* ---------- Buku kenangan ---------- */
@@ -3675,7 +3675,7 @@ function bookStats(){ const d=bookData(); return {wishes:d.wishes.length, photos
 function chunk(a,n){ const r=[]; for(let i=0;i<a.length;i+=n) r.push(a.slice(i,i+n)); return r; }
 function bookPages(countOnly){
   const d=bookData(), t=themeById(S.theme), st=themeStyle(t,S.accent,fontOf()), ev=S.events.filter(e=>e.date||e.type);
-  const n1=esc(S.bride.nick), n2=esc(S.groom.nick), date=S.events[0]?.date;
+  const [n1,n2]=pairKeys().map(w=>esc(S[w].nick)), date=S.events[0]?.date;
   const pages=[];
   pages.push(`<section class="bk-page bk-cover"><div class="bk-frame"><small>Buku kenangan pernikahan</small><h1>${n1}<i>&amp;</i>${n2}</h1><p>${esc(date?fmtDate(date):'')}</p>${S.bride.photo||S.groom.photo||S.gallery[0]?`<div class="bk-cv-ph" style="background-image:url(${esc(S.gallery[0]||S.bride.photo||S.groom.photo)})"></div>`:''}<p class="bk-small">${esc(ev.map(e=>e.venue).filter(Boolean)[0]||'')}</p></div></section>`);
   pages.push(`<section class="bk-page"><h2>Hari itu</h2><p class="bk-lead">${esc(S.bride.name||S.bride.nick)} dan ${esc(S.groom.name||S.groom.nick)} resmi memulai hidup baru, dikelilingi keluarga dan sahabat.</p>
@@ -3698,7 +3698,7 @@ let CARD={who:'all', grp:'', size:'a6'};
 function cardGuests(){ if(CARD.who==='sel') return G.filter(g=>sel.has(g.id)); if(CARD.who==='grp') return G.filter(g=>g.group===CARD.grp); return G.filter(g=>!isPending(g)); }
 function cardHTML(g){
   const ev=guestEvents(g), e=ev[0]||{}, t=themeById(S.theme);
-  return `<div class="pc-card" style="${themeStyle(t,S.accent,fontOf())}"><div class="pc-in"><small>Undangan pernikahan</small><h3>${esc(S.bride.nick)} <i>&amp;</i> ${esc(S.groom.nick)}</h3>
+  return `<div class="pc-card" style="${themeStyle(t,S.accent,fontOf())}"><div class="pc-in"><small>Undangan pernikahan</small><h3>${pairKeys().map(w=>esc(S[w].nick)).join(' <i>&amp;</i> ')}</h3>
     <div class="pc-to">Kepada Yth.<b>${esc(g.name)}</b></div>
     <div class="pc-ev">${ev.slice(0,2).map(x=>`<div><b>${esc(x.type||'Acara')}</b> · ${esc(x.date?fmtShort(x.date):'')}${x.start?', '+esc(x.start):''}<br><span>${esc(x.venue||'')}</span></div>`).join('')}</div>
     <div class="pc-qr">${qrSVG(g.code,150)}<div><b>${esc(g.code)}</b><span>Tunjukkan QR ini ke penerima tamu</span><span class="pc-u">${esc(link(g).replace(/^https?:\/\//,''))}</span></div></div></div></div>`;
@@ -3758,8 +3758,8 @@ function premSalam(id, op){
     ${P_KICK.salam?`<span class="kick">${esc(P_KICK.salam)}</span>`:''}
     <h3>${esc(op.salam)}</h3>
     <p class="lead">${esc(op.text)}</p>
-    <div class="p-couple${noPics()?' no-pics':''}">${noPics()?'':`<div class="p-pics">${pic('bride')}${pic('groom')}</div>`}
-      <div class="p-info">${info('bride','Mempelai wanita')}<div class="p-amp" aria-hidden="true">&amp;</div>${info('groom','Mempelai pria')}</div></div>
+    <div class="p-couple${noPics()?' no-pics':''}">${noPics()?'':`<div class="p-pics">${pairKeys().map(pic).join('')}</div>`}
+      <div class="p-info">${pairKeys().map(w=>info(w, w==='bride'?'Mempelai wanita':'Mempelai pria')).join('<div class="p-amp" aria-hidden="true">&amp;</div>')}</div></div>
     ${op.quote?`<figure class="qband"><svg class="orn" width="120" height="20" aria-hidden="true"><use href="#i-orn"/></svg><blockquote>${esc(op.quote.replace(/\s*—\s*[^—]+$/,''))}</blockquote>${/—/.test(op.quote)?`<figcaption>${esc(op.quote.split('—').pop().trim())}</figcaption>`:''}</figure>`:''}
   </section>`;
 }
@@ -3865,7 +3865,7 @@ function gateLook0(t){
   cls.push('th'); v['--gfont']=t.font; v['--gink']=t.fg;
   if(L==='dongeng'){ cls.push('g-dongeng'); Object.assign(v,{'--gbg':t.bg,'--gd':'#F2B3C6','--ga':t.accent,'--gm':'#FFF9FB','--gink':t.accent,'--gl':t.accent,'--gtop':'url(/assets/ceria/swag.webp)','--gtop-h':'26vh','--gtop-s':'min(100%,620px) auto'}); }
   else if(L==='goresan'){ cls.push('g-goresan'); Object.assign(v,{'--gbg':t.bg,'--gd':t.bg,'--ga':t.accent,'--gm':t.bg,'--gink':t.accent,'--gl':t.accent,'--gsh':'rgba(43,27,23,.1)','--gtop':'url(/assets/goresan/tangan.webp)','--gtop-h':'calc(50% - 120px)','--gtop-y':'62%','--gtop-s':'min(84%,440px) auto'}); }
-  else if(L==='teras'){ cls.push('g-teras'); Object.assign(v,{'--gbg':t.bg,'--gd':t.bg,'--ga':t.accent,'--gm':'#FFFDF8','--gl':'#B4472F','--gini':JSON.stringify(((S.bride.nick||'')[0]||'')+((S.groom.nick||'')[0]||''))}); if(t.ilGate) Object.assign(v,t.ilGate); if(t.ilMode) cls.push('g-'+t.ilMode); }
+  else if(L==='teras'){ cls.push('g-teras'); Object.assign(v,{'--gbg':t.bg,'--gd':t.bg,'--ga':t.accent,'--gm':'#FFFDF8','--gl':'#B4472F','--gini':JSON.stringify(pairKeys().map(w=>(S[w].nick||'')[0]||'').join(''))}); if(t.ilGate) Object.assign(v,t.ilGate); if(t.ilMode) cls.push('g-'+t.ilMode); }
   else if(L==='kebun'){ const k=t.kbSet; cls.push('g-kebun'); Object.assign(v,{'--gbg':t.bg,'--gd':t.soft,'--ga':t.kbSh||t.accent,'--gm':'#FFFDF8','--gl':t.accent,'--gtop':`url(${k}s-atas.webp)`,'--gtop-h':'24vh','--gtop-s':'min(112%,640px) auto','--gfl':`url(${k}s-kiri.webp)`,'--gfr':`url(${k}s-kanan.webp)`}); }
   else if(['kamboja','arunika','atelier'].includes(L)){ const a = lum(t.accent)>.2 ? t.accent : t.soft; cls.push('g-dark'); Object.assign(v,{'--gbg':t.fg,'--gd':t.fg,'--ga':a,'--gm':t.bg,'--gl':a,'--gpat':gPat(a),'--gsh':'rgba(0,0,0,.35)','--gts':'0 2px 12px rgba(0,0,0,.35)'}); }
   else { cls.push('g-light'); Object.assign(v,{'--gbg':t.bg,'--gd':t.soft||t.bg,'--ga':t.accent,'--gm':'#FFFDF8','--gl':t.accent,'--gpat':gPat(t.accent)}); }
