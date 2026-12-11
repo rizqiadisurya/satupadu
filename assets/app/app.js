@@ -212,7 +212,7 @@ const THUMB_IMG=new Set(["kawung", "songket", "melati", "taman", "lontar", "ulos
 THEMES.forEach(t=>{ if(THUMB_IMG.has(t.id)){ t.thumbNoTxt=true; t.thumbImg=`/assets/thumbs/${t.id}.webp`; } });
 TAGS.includes('Foto') || TAGS.push('Foto');
 LAYOUT_THEMES.filter(t=>t.photo).forEach(t=>t.tags.push('Foto'));
-function coverPhoto(t){ return S.coverPhoto || (S.gallery&&S.gallery[0]) || S.bride.photo || svgData(sceneSVG(t.scene||LAYOUT_THEMES[2].scene)); }
+function coverPhoto(t){ return S.coverPhoto || (S.gallery&&S.gallery[0]) || S.bride.photo || svgData(sceneSVG(t.scene||(LAYOUT_THEMES.find(x=>x.scene)||{}).scene||{sky1:'#F3E6CF',sky2:'#E9C9A0',sky3:'#C9B68E',sun:'#FFF2D6',h1:'#A9B58C',h2:'#8C9C6E',h3:'#6F8355',fig:'#3A3328',grass:'#56693F'})); }
 /* Tempel satu aset: a = jangkar (tl, tr, bl, br, l, r, t, b), x/y = jarak dari jangkar, w = lebar,
    r = putaran, sx/sy = -1 untuk membalik, m = gerak (sway, float, flut), d/tm = jeda & durasi gerak */
 function rkS(A, f, o){ o=o||{};
