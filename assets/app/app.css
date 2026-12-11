@@ -3707,3 +3707,6 @@ td.acts .g-resend .g-resend-t{display:none}
 /* Audit UI/UX Des 2026 — T2: Lora/Cormorant untuk judul, Manrope untuk teks UI & tabel (sama dengan beranda) */
 :where(h1,h2,.display,.page-head h1,.form-card h2,.dash-head h1,legend.big):not(.inv *){font-family:var(--display)}
 body{letter-spacing:0}
+/* Gambar bawaan mempelai */
+.up .thumb.thumb-def{background-size:cover;background-position:center;opacity:.9}
+.ph.ph-def,.p-ph.ph-def{background-size:cover;background-position:center 20%}
