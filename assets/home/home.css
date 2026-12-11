@@ -495,3 +495,11 @@ html:not(.on-home) .e-fcta{display:none}
 .edh .e-tema.e-native .e-card{scroll-snap-align:start}
 /* B9: hero di HP — judul naik, tidak menyisakan bidang kosong di atas */
 @media (max-width:760px){ .edh .e-hero-copy{align-content:start;padding-top:clamp(64px,14svh,140px)} }
+/* Kontras: langkah Cara kerja yang belum aktif cukup diredupkan judulnya, teks keterangan tetap terbaca (WCAG AA) */
+.edh .e-step,.edh .e-step:hover{opacity:1}
+.edh .e-step:not(.e-on) h3{color:#7A666C}
+.edh .e-step:not(.e-on) .e-num{opacity:.55}
+.edh .e-step:not(.e-on){opacity:1}
+.edh .e-step:not(.e-on) .e-t{opacity:1}
+.edh .e-step p{color:#655458}
+.edh .e-row .e-tag{color:#8A4550}
