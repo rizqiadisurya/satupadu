@@ -2032,7 +2032,8 @@ html.ff-off-musik [data-act=g-music]{display:none !important}
 .inv.lay-teras.prem .ev2-w,.inv.lay-teras.prem .ev2-v{color:#FFF8F0}
 .inv.lay-teras.prem .ev2-a,.inv.lay-teras.prem .ev2-t{color:#FFE9D6;opacity:1}
 .inv.lay-teras.prem .ev2 .acts{justify-content:center}
-.inv.lay-teras.prem .bank{background:none;border:0;border-radius:0;border-image:var(--tr-k);border-style:solid;color:#FFF3E6;padding:8px 10px 10px}
+.inv.lay-teras.prem .bank{background:none;border:0;border-radius:0;border-image:var(--tr-k);border-style:solid;color:#FFF3E6;max-width:340px}
+.inv:not(#z).lay-teras.prem .bank{padding:32px 36px 44px 34px}
 .inv.lay-teras.prem .bank .bn,.inv.lay-teras.prem .bank .ac,.inv.lay-teras.prem .bank div{color:#FFF8F0}
 .inv.lay-teras.prem .bank .bank-copy{background:#FFF3E6;color:var(--t-accent);border-color:#FFF3E6}
 .inv.lay-teras.prem .ev2 .ibtn{background:transparent;color:#FFF8F0;border-color:rgba(255,248,240,.7)}
