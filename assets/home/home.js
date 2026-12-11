@@ -51,7 +51,12 @@ const act=i=>{ steps.forEach((x,j)=>x.classList.toggle('e-on',j===i)); cimgs.for
 steps.forEach((st,i)=>{ ['mouseenter','focus','click'].forEach(ev=>st.addEventListener(ev,()=>act(i))); });
 // warna navbar mengikuti latar
 const tItems=$$('[data-t]',nav);
-function tone(){ if(!active) return; tItems.forEach(el=>{ const r=el.getBoundingClientRect(); if(!r.width) return; const x=r.left+r.width/2, y=r.top+r.height/2;
+const heroEl=document.querySelector('.e-hero');
+function tone(){ if(!active) return;
+  /* setelah melewati hero, header diberi latar krem supaya tidak menumpuk di atas teks/foto */
+  const solid = !!heroEl && heroEl.getBoundingClientRect().bottom < 80; nav.classList.toggle('e-solid', solid);
+  if(solid){ tItems.forEach(el=>el.classList.add('e-dk')); return; }
+  tItems.forEach(el=>{ const r=el.getBoundingClientRect(); if(!r.width) return; const x=r.left+r.width/2, y=r.top+r.height/2;
   const hit=document.elementsFromPoint(x,y).find(e=>!nav.contains(e)&&!e.closest('.e-promo,.e-cursor,.e-peek,#toastRoot,#modalRoot'));
   const t=hit&&hit.closest('[data-tone]'); el.classList.toggle('e-dk',!!t&&t.dataset.tone==='dk'); }); }
 addEventListener('scroll',tone,{passive:true}); addEventListener('resize',tone);
@@ -116,7 +121,7 @@ function init(){
   $$('.e-reveal').forEach(el=>gsap.from(el,{clipPath:'inset(100% 0 0 0)',duration:1.5,ease:'expo.inOut',scrollTrigger:{trigger:el,start:'top 85%'}}));
   $$('h2.display').forEach(h=>gsap.from($$('.e-line>span',h),{yPercent:110,duration:1.3,stagger:.1,ease:'expo.out',scrollTrigger:{trigger:h,start:'top 85%'}}));
   const ws=$$('.e-statement .e-w');
-  ScrollTrigger.create({trigger:'.e-statement',start:'top 80%',end:'bottom 40%',scrub:true,onUpdate:s=>{ const n=Math.round(s.progress*ws.length); ws.forEach((w,i)=>w.classList.toggle('e-on',i<n)); }});
+  ScrollTrigger.create({trigger:'.e-statement',start:'top 85%',end:'bottom 72%',scrub:true,onUpdate:s=>{ const n=Math.round(s.progress*ws.length); ws.forEach((w,i)=>w.classList.toggle('e-on',i<n)); }});
 
   // galeri tema horizontal
   const track=$('#e-track'); gCount();
@@ -231,7 +236,7 @@ function scrollToId(id){ if(!active) return; if(document.documentElement.classLi
 return {enter,leave,sync,scrollTo:scrollToId,gallery};
 })();
 
-/* tombol "Coba buat gratis" melayang di HP: muncul setelah bagian pembuka, sembunyi di bagian harga & footer */
+/* tombol "Coba gratis" melayang di HP: muncul setelah bagian pembuka, sembunyi di bagian harga & footer */
 (function(){
   const b=document.getElementById('e-fcta'); if(!b || !('IntersectionObserver' in window)) return;
   const seen=new Map(), tgt=['.e-hero','#e-tema','#e-paket','.edh footer, #e-top ~ footer'].map(s=>document.querySelector(s)).filter(Boolean), promo=document.getElementById('e-promo');
