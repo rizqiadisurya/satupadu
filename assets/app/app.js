@@ -1355,24 +1355,32 @@ function renderStrip(){ $('#themeStrip').innerHTML = themeOrder(['sekar','kamboj
 /* Galeri tema di beranda: isinya sama dengan halaman Tema (urutan & sembunyi dari admin ikut).
    Tema yang punya sampul potret di /assets/home/<id>.webp memakai gambar itu, sisanya memakai sampul langsung. */
 const HOME_COVER=new Set(['rumah-gadang','beludru','teras','joglo','kebun-teh','taman-wisteria','taman-keraton','kebun-lila','kebun-senja','draperi-mawar','kawung','kebun-mawar','songket','atelier','draperi-zamrud','dongeng-pink','kebun-biru','kamboja','goresan-merah','kebun-sage']);
+/* Kartu tema beranda: sampul di tengah + dua halaman asli tema (bagian mempelai & acara) di kiri-kanan.
+   Gambar halaman ada di /assets/home/pg/<id>-{c,m,a}.webp (dipotret dari undangan sungguhan). */
+const HOME_PG=new Set(['adat-batak','adat-betawi','adat-bugis','arunika','atelier','beludru','dongeng-pink','draperi-biru','draperi-mawar','draperi-zamrud','endek','gigibalang','goresan-merah','joglo','kamboja','kawung','kebun-biru','kebun-lila','kebun-mawar','kebun-sage','kebun-senja','kebun-teh','lentera','lontar','megamendung','melati','peranakan','rangkai','rumah-gadang','sakinah','sekar','senja','songket','taman','taman-keraton','taman-wisteria','teras','ulos']);
 function homeCard(t){
   const rg=(t.region||'').split(',')[0].trim(), lbl=[t.tags[0], rg&&rg!=='Nasional'&&rg.length<=12?rg:''].filter(Boolean).join(' · ');
-  const n1=esc(S.bride.nick||'Sarah'), n2=esc(S.groom.nick||'Raka');
-  const ph = HOME_COVER.has(t.id) ? `<img loading="lazy" src="/assets/home/${t.id}.webp" alt="Sampul tema ${esc(t.name)}">`
+  const pg=HOME_PG.has(t.id), P='/assets/home/pg/'+t.id;
+  const cover = HOME_COVER.has(t.id) ? `/assets/home/${t.id}.webp` : pg ? P+'-c.webp' : '';
+  const ph = cover ? `<img loading="lazy" decoding="async" src="${cover}" alt="Sampul tema ${esc(t.name)}">`
     : t.layout ? `<div class="e-live" style="${themeStyle(t)}"><div class="tc-live" data-tclive>${tcLive(t)}</div></div>`
-    : `<div class="tcard e-live"><div class="cover" style="${themeStyle(t)}"><div class="frame"></div><div class="inner"><small>The Wedding of</small><div class="nm">${n1}<i>&amp;</i>${n2}</div><small>${esc(fmtShort(S.events[0].date||'2027-02-14'))}</small></div></div></div>`;
-  return `<article class="e-card" role="button" tabindex="0" data-act="demo" data-t="${t.id}" aria-label="Lihat demo tema ${esc(t.name)}"><div class="e-ph">${ph}</div><div class="e-meta"><b>${esc(t.name)}</b><small>${esc(lbl)}</small></div></article>`;
+    : `<div class="tcard e-live"><div class="cover" style="${themeStyle(t)}"><div class="frame"></div><div class="inner"><small>The Wedding of</small><div class="nm">${esc(S.bride.nick||'Sarah')}<i>&amp;</i>${esc(S.groom.nick||'Raka')}</div></div></div></div>`;
+  const side = (src)=>`<img class="e-pg" loading="lazy" decoding="async" src="${src}" alt="">`;
+  const L = pg ? P+'-m.webp' : '/assets/mempelai/galeri-2.webp', R = pg ? P+'-a.webp' : '/assets/mempelai/galeri-3.webp';
+  return `<article class="e-card" role="button" tabindex="0" data-act="demo" data-t="${t.id}" aria-label="Lihat demo tema ${esc(t.name)}"><div class="e-tstage"><span class="e-pl">${side(L)}</span><span class="e-pr">${side(R)}</span><div class="e-ph">${ph}</div></div><div class="e-meta"><b>${esc(t.name)}</b><small>${esc(lbl)}</small></div></article>`;
 }
-/* Slider beranda cuma menampilkan HOME_MAX tema pertama; sisanya lewat kartu penutup "Lihat semua tema" ke halaman #tema */
-const HOME_MAX=10;
-function homeAllCard(all, shown){
-  const rest=all.length-shown.length;
-  const pics=all.slice(shown.length).concat(shown).filter(t=>HOME_COVER.has(t.id)).slice(0,3);
-  const fan=pics.map((t,i)=>`<img loading="lazy" src="/assets/home/${t.id}.webp" alt="" style="--i:${i}">`).join('');
-  const arrow='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-  return `<a class="e-card e-all" href="#tema" aria-label="Lihat semua ${all.length} tema"><div class="e-ph"><div class="e-all-fan" aria-hidden="true">${fan}</div><div class="e-all-txt"><span class="e-all-n">+${rest}</span><b>Lihat semua<br><i>tema</i></b><span class="e-all-go" aria-hidden="true">${arrow}</span></div></div><div class="e-meta"><b>Semua tema</b><small>${all.length} tema</small></div></a>`;
-}
-function renderHomeThemes(){ const tr=$('#e-track'); if(!tr) return; const all=themeOrder(THEMES), shown=all.slice(0,HOME_MAX); tr.innerHTML=shown.map(homeCard).join('')+(all.length>shown.length?homeAllCard(all,shown):''); fitLive(tr); window.EDH&&EDH.gallery&&EDH.gallery(); }
+/* Grid beranda: HOME_MAX tema per filter; selebihnya lewat tombol "Lihat semua tema" */
+const HOME_MAX=8;
+let homeTag='Semua';
+function homeTags(all){ const c={}; all.forEach(t=>(t.tags||[]).forEach(g=>{ c[g]=(c[g]||0)+1; })); return ['Semua', ...Object.entries(c).filter(([g,n])=>n>=3).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([g])=>g)]; }
+function renderHomeThemes(){ const tr=$('#e-track'); if(!tr) return; const all=themeOrder(THEMES);
+  const fil=$('#e-tfil'); const tags=homeTags(all); if(!tags.includes(homeTag)) homeTag='Semua';
+  if(fil) fil.innerHTML=tags.map(g=>`<button type="button" data-htag="${esc(g)}" aria-pressed="${g===homeTag}">${esc(g)}</button>`).join('');
+  const list=(homeTag==='Semua'?all:all.filter(t=>(t.tags||[]).includes(homeTag))).slice(0,HOME_MAX);
+  tr.innerHTML=list.map(homeCard).join(''); fitLive(tr);
+  const more=$('#e-tmore'); if(more) more.textContent=`Lihat semua ${all.length} tema`;
+  window.EDH&&EDH.gallery&&EDH.gallery(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-htag]'); if(!b) return; homeTag=b.dataset.htag; renderHomeThemes(); });
 let catTag='Semua', catQ='';
 let catKind='lukisan';
 function cxCard(t){

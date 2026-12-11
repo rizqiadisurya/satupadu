@@ -503,3 +503,41 @@ html:not(.on-home) .e-fcta{display:none}
 .edh .e-step:not(.e-on) .e-t{opacity:1}
 .edh .e-step p{color:#655458}
 .edh .e-row .e-tag{color:#8A4550}
+
+/* ===== Galeri tema beranda: grid berfilter, kartu sampul + 2 halaman dalam ===== */
+.edh .e-tema.e-grid-mode{padding:clamp(72px,9vw,120px) 0 clamp(64px,8vw,100px)}
+.edh .e-grid-mode .e-tema-head{display:block;margin-bottom:28px}
+.edh .e-grid-mode .e-tema-sub{margin-top:14px;max-width:52ch;font-size:clamp(15px,1.3vw,18px);line-height:1.6;color:#fff}
+.edh .e-tfil{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.edh .e-tfil button{font:600 14px/1 var(--sans,inherit);color:var(--cream);background:transparent;border:1px solid rgba(251,247,242,.4);border-radius:999px;padding:11px 18px;min-height:44px;cursor:pointer;transition:background .25s,color .25s,border-color .25s}
+.edh .e-tfil button:hover{border-color:var(--cream)}
+.edh .e-tfil button[aria-pressed=true]{background:var(--cream);color:var(--wine);border-color:var(--cream)}
+.edh .e-grid-mode .e-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.8vw,24px);padding:0;will-change:auto;transform:none!important}
+.edh .e-grid-mode .e-card{width:auto;cursor:pointer;outline-offset:6px}
+.edh .e-grid-mode .e-tstage{position:relative;aspect-ratio:1/1;border-radius:22px;background:rgba(251,247,242,.09);overflow:hidden;transition:background .35s var(--ease)}
+.edh .e-grid-mode .e-card:hover .e-tstage,.edh .e-grid-mode .e-card:focus-visible .e-tstage{background:rgba(251,247,242,.16)}
+.edh .e-grid-mode .e-tstage .e-ph{position:absolute;left:50%;top:9%;width:46%;aspect-ratio:540/916;border-radius:12px;transform:translateX(-50%);z-index:3;box-shadow:0 22px 40px -18px rgba(0,0,0,.55)}
+.edh .e-grid-mode .e-card:hover .e-ph img{transform:none}
+.edh .e-grid-mode .e-tstage > span{position:absolute;top:19%;width:40%;aspect-ratio:9/16;border-radius:10px;overflow:hidden;box-shadow:0 16px 30px -16px rgba(0,0,0,.5);transition:transform .6s var(--ease)}
+.edh .e-grid-mode .e-tstage .e-pg{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.edh .e-grid-mode .e-pl{left:6%;transform:rotate(-6deg)}
+.edh .e-grid-mode .e-pr{right:6%;transform:rotate(6deg)}
+.edh .e-grid-mode .e-card:hover .e-pl{transform:rotate(-9deg) translateX(-6px)}
+.edh .e-grid-mode .e-card:hover .e-pr{transform:rotate(9deg) translateX(6px)}
+.edh .e-grid-mode .e-card:hover .e-tstage .e-ph{transform:translateX(-50%) translateY(-6px)}
+.edh .e-grid-mode .e-tstage .e-ph{transition:transform .6s var(--ease)}
+.edh .e-grid-mode .e-card .e-meta{margin-top:14px;align-items:center}
+.edh .e-grid-mode .e-card .e-meta b{font-size:clamp(18px,1.6vw,22px)}
+.edh .e-grid-mode .e-card .e-meta small{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--cream);color:#7E3A45}
+.edh .e-tmore{display:flex;justify-content:center;margin-top:clamp(28px,4vw,44px)}
+.edh .e-grid-mode .e-tmore-btn{background:var(--cream);color:var(--wine);box-shadow:none}
+.edh .e-grid-mode .e-tmore-btn::before{background:#fff}
+@media (max-width:980px){ .edh .e-grid-mode .e-track{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){
+  .edh .e-grid-mode .e-tema-head .e-display{white-space:normal}
+  .edh .e-grid-mode .e-card .e-meta{flex-direction:column;align-items:flex-start;gap:6px}
+  .edh .e-grid-mode .e-card .e-meta b{font-size:17px}
+  .edh .e-tfil{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px 22px;padding:0 20px;scrollbar-width:none}
+  .edh .e-tfil::-webkit-scrollbar{display:none}
+  .edh .e-tfil button{flex:none;padding:10px 15px}
+}

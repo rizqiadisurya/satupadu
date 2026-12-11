@@ -123,16 +123,9 @@ function init(){
   const ws=$$('.e-statement .e-w');
   ScrollTrigger.create({trigger:'.e-statement',start:'top 85%',end:'bottom 72%',scrub:true,onUpdate:s=>{ const n=Math.round(s.progress*ws.length); ws.forEach((w,i)=>w.classList.toggle('e-on',i<n)); }});
 
-  // galeri tema horizontal
-  const track=$('#e-track'); gCount();
-  const dist=()=>track.scrollWidth-innerWidth+Math.max(24,(innerWidth-1320)/2);
-  // di HP galeri digeser langsung dengan jari (tanpa menahan guliran halaman); di layar besar tetap ikut guliran
-  if(matchMedia('(max-width:760px)').matches){ $('.e-tema').classList.add('e-native'); const n=()=>$$('.e-card:not(.e-all)',track).length;
-    const upd=()=>{ const m=track.scrollWidth-track.clientWidth, pr=m>0?track.scrollLeft/m:0; $('#e-prog').style.transform=`scaleX(${pr})`; $('#e-tc').textContent=String(Math.min(n(),1+Math.floor(pr*n()))).padStart(2,'0'); };
-    track.addEventListener('scroll',upd,{passive:true}); upd(); }
-  else gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.e-tema',start:'top top',end:()=>'+='+dist(),pin:'.e-tema-pin',scrub:1,invalidateOnRefresh:true,
-    onUpdate:s=>{ const n=$$('.e-card:not(.e-all)',track).length; $('#e-prog').style.transform=`scaleX(${s.progress})`; $('#e-tc').textContent=String(Math.min(n,1+Math.floor(s.progress*n))).padStart(2,'0'); }}});
-  $$('.e-card',track).slice(0,6).forEach((c,i)=>gsap.from(c,{y:60+i%3*30,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.e-tema',start:'top 60%'},delay:i*.05}));
+  // galeri tema: grid berfilter (kartu sampul + 2 halaman dalam), cukup muncul halus saat masuk layar
+  gCount();
+  ScrollTrigger.batch('#e-track .e-card',{start:'top 92%',onEnter:els=>gsap.from(els,{y:40,opacity:0,duration:.9,ease:'expo.out',stagger:.06,overwrite:true})});
 
   steps.forEach((st,i)=>ScrollTrigger.create({trigger:st,start:'top 62%',end:'bottom 62%',onToggle:s=>{ if(s.isActive) act(i); }}));
   steps.forEach(st=>gsap.from(st.children,{y:30,opacity:0,duration:1,stagger:.06,ease:'expo.out',scrollTrigger:{trigger:st,start:'top 85%'}}));
