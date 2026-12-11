@@ -463,6 +463,10 @@ const nicks = () => pairKeys().map(nickOf);
 function nameOrderHTML(){ const v=S.nameOrder||''; return `<div class="field" id="nameOrderWrap" style="margin-top:4px"><span style="font-weight:700;font-size:14px" id="noLbl">Urutan nama di undangan</span><div class="seg" role="group" aria-labelledby="noLbl">${[['','Sesuai tema'],['bride','Wanita dulu'],['groom','Pria dulu']].map(([k,l])=>`<button type="button" data-nameorder="${k}" aria-pressed="${v===k}">${l}</button>`).join('')}</div><span class="hint">Berlaku di sampul, bagian mempelai, dan penutup. ${v==='groom'?`Tampil: ${esc(S.groom.nick||'Raka')} &amp; ${esc(S.bride.nick||'Sarah')}.`:v==='bride'?`Tampil: ${esc(S.bride.nick||'Sarah')} &amp; ${esc(S.groom.nick||'Raka')}.`:'Mengikuti susunan bawaan tema yang dipilih.'}</span></div>`; }
 /* Amplop digital: rekening utama + rekening tambahan (S.gift.more) */
 const giftAccts = () => { const g=S.gift||{}; return [{bank:g.bank,acct:g.acct,holder:g.holder}, ...(Array.isArray(g.more)?g.more:[])].filter(a=>a&&String(a.acct||'').trim()); };
+/* Gambar bawaan mempelai (ilustrasi) saat foto belum diunggah. Wanita berhijab bila salam pembuka Islami. */
+const DEF_PH = {groom:'/assets/mempelai/pria.webp', hijab:'/assets/mempelai/wanita-hijab.webp', bride:'/assets/mempelai/wanita.webp'};
+const defPhoto = w => w==='groom' ? DEF_PH.groom : ((S.opening||'islam')==='islam' ? DEF_PH.hijab : DEF_PH.bride);
+const photoOf = w => (S[w]&&S[w].photo) || defPhoto(w);
 const fontPair = () => FONT_PAIRS[S.fontPair] || null;
 const fpLoaded = new Set();
 function loadFontPair(k){ const fp=FONT_PAIRS[k]; if(!fp || fpLoaded.has(k)) return; fpLoaded.add(k); const l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?'+fp.gf+'&display=swap'; document.head.appendChild(l); }
@@ -925,7 +929,7 @@ function invHTML0(opts={}){
       <h3>${esc(op.salam)}</h3>
       <p class="lead">${esc(op.text)}</p>
       <div class="couple2${noPics()?' no-pics':''}">${noPics()?'':`<div class="pics">${pairKeys().map(w=>`
-        <figure class="pic"><div class="ph" ${S[w].photo?`style="background:url(${S[w].photo}) center/cover"`:''}>${S[w].photo?'':esc(initials(S[w].name)||'?')}</div></figure>`).join('')}</div>`}
+        <figure class="pic"><div class="ph${S[w].photo?'':' ph-def'}" style="background:url(${esc(photoOf(w))}) center/cover"></div></figure>`).join('')}</div>`}
         ${pairKeys().map(w=>`<div class="person"><h4>${esc(S[w].name||(w==='bride'?'Nama mempelai wanita':'Nama mempelai pria'))}</h4><p>${esc(S[w].parents)}</p></div>`).join(`
         <div class="and">&amp;</div>
         `)}</div>
@@ -1462,7 +1466,7 @@ const SAMPLE_BIND = /^(bride|groom)\.(name|nick|parents|ig)$|^events\.\d+\.(venu
 const sampleOf = b => { if(!b || !SAMPLE_BIND.test(b)) return ''; try{ const v=b.split('.').reduce((o,k)=>o==null?o:o[k], DEFAULT); return typeof v==='string'?v:''; }catch(_){ return ''; } };
 const fld = (id,label,val,opt={}) => { const smp=sampleOf(opt.bind); if(smp && val===smp){ val=''; opt={...opt, ph:'Contoh: '+smp, smp:1}; } return fld0(id,label,val,opt); };
 const fld0 = (id,label,val,opt={}) => `<div class="field ${opt.full?'full':''}"><label for="${id}">${label}${opt.req||opt.star?'<span class="req" aria-hidden="true">*</span>':''}</label>${opt.area?`<textarea class="input" id="${id}" data-bind="${opt.bind}" ${opt.smp?'data-sample="1"':''} rows="2" placeholder="${esc(opt.ph||'')}">${esc(val)}</textarea>`:`<input class="input" id="${id}" data-bind="${opt.bind}" ${opt.smp?'data-sample="1"':''} value="${esc(val)}" type="${opt.type||'text'}" placeholder="${esc(opt.ph||'')}" ${opt.req?'required':''} autocomplete="off">`}${opt.hint?`<span class="hint">${opt.hint}</span>`:''}<span class="err" hidden></span></div>`;
-const photoFld = (who,label) => { const ph=S[who].photo; return `<div class="field full"><label>${label} <span class="opt-l">opsional</span></label><div class="up"><span class="thumb" ${ph?`style="background-image:url(${ph})"`:''}>${ph?'':esc(initials(S[who].name)||'?')}</span><label class="btn btn-soft btn-sm" for="up-${who}" style="cursor:pointer">${ico('up')}${ph?'Ganti foto':'Pilih foto'}</label><input type="file" id="up-${who}" data-photo="${who}" accept="image/*" hidden>${ph?`<button type="button" class="btn btn-ghost btn-sm" data-act="rm-photo" data-who="${who}">Hapus</button>`:''}</div><span class="hint">Foto otomatis dikecilkan agar undangan cepat terbuka. Tidak memakai foto? Inisial kalian yang tampil.</span></div>`; };
+const photoFld = (who,label) => { const ph=S[who].photo; return `<div class="field full"><label>${label} <span class="opt-l">opsional</span></label><div class="up"><span class="thumb${ph?'':' thumb-def'}" style="background-image:url(${esc(ph||defPhoto(who))})"></span><label class="btn btn-soft btn-sm" for="up-${who}" style="cursor:pointer">${ico('up')}${ph?'Ganti foto':'Pilih foto'}</label><input type="file" id="up-${who}" data-photo="${who}" accept="image/*" hidden>${ph?`<button type="button" class="btn btn-ghost btn-sm" data-act="rm-photo" data-who="${who}">Hapus</button>`:''}</div><span class="hint">Foto otomatis dikecilkan agar undangan cepat terbuka. Belum ada foto? Ilustrasi bawaan yang tampil${who==='bride'?' (berhijab bila salam pembuka Islami)':''}.</span></div>`; };
 function renderStep(){
   if(EDIT.on){ const p=edPanel(EDIT.panel); $('#edInspT').textContent=p[1]; $('#edInspG').textContent=p[3]; $('#stepForm').innerHTML = edPanelHTML(p[0]) || '<p class="muted">Tidak ada pengaturan.</p>'; return; }
   renderStepCore();
@@ -3762,14 +3766,15 @@ function countHTML4(d){
   return u(D,'Hari')+'<i>:</i>'+u(H,'Jam')+'<i>:</i>'+u(M,'Menit')+'<i>:</i>'+u(Sx,'Detik');
 }
 setInterval(()=>{ $$('[data-count4]').forEach(el=>{ const bs=$$('b.num', el); const nv=countHTML4(el.dataset.count4).match(/<b class="num">(\d+)<\/b>/g).map(x=>x.replace(/\D/g,'')); bs.forEach((b,i)=>{ if(b.textContent!==nv[i]) b.textContent=nv[i]; }); }); }, 1000);
-function pPhoto(person, cls){
+function pPhoto(person, cls, who){
+  if(who && !person.photo) return `<div class="${cls} ph-def" data-par style="background-image:url(${esc(defPhoto(who))})"></div>`;
   const ini = esc((person.nick||person.name||'?').trim().charAt(0).toUpperCase());
   return person.photo ? `<div class="${cls}" data-par style="background-image:url(${esc(person.photo)})"></div>` : `<div class="${cls} ph-empty" aria-hidden="true"><span>${ini}</span></div>`;
 }
-const noPics = () => !!CLOUD.guestMode && !S.bride.photo && !S.groom.photo;
+const noPics = () => false; /* foto kosong kini diganti ilustrasi bawaan */
 function premSalam(id, op){
   const info = (who, role) => { const x=S[who]; return `<div class="p-body"><span class="kick">${role}</span><h4>${esc(x.name||(who==='bride'?'Nama mempelai wanita':'Nama mempelai pria'))}</h4><p>${esc(x.parents||'')}</p>${x.ig?`<a class="p-ig" href="https://instagram.com/${esc(String(x.ig).replace(/^@/,''))}" target="_blank" rel="noopener">@${esc(String(x.ig).replace(/^@/,''))}</a>`:''}</div>`; };
-  const pic = who => `<figure class="p-card p-pic">${pPhoto(S[who],'p-ph')}</figure>`;
+  const pic = who => `<figure class="p-card p-pic">${pPhoto(S[who],'p-ph',who)}</figure>`;
   return `<section id="${id}-salam" class="p-salam">
     ${P_KICK.salam?`<span class="kick">${esc(P_KICK.salam)}</span>`:''}
     <h3>${esc(op.salam)}</h3>
